@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/utils/formatters.dart';
+import 'routine_notification_scheduler.dart';
 
 class WorkdayModeInfo {
   final String key;
@@ -57,7 +58,18 @@ class SkipRuleAdvice {
 
 class RoutineRepository {
   final AppDatabase _db;
-  RoutineRepository(this._db);
+  final RoutineNotificationScheduler? _scheduler;
+  RoutineRepository(this._db, [this._scheduler]);
+
+  Future<void> _syncById(int id) async {
+    if (_scheduler == null) return;
+    final row = await (_db.select(_db.dailyRoutines)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row != null) {
+      await _scheduler.syncSingleRoutine(row);
+    }
+  }
 
   static const List<String> skipReasons = [
     'Sibuk/lembur',
@@ -451,7 +463,7 @@ class RoutineRepository {
     String purpose = '',
     String workdayMode = 'normal',
   }) async {
-    return _db.into(_db.dailyRoutines).insert(
+    final id = await _db.into(_db.dailyRoutines).insert(
           DailyRoutinesCompanion.insert(
             dateKey: dateKey,
             title: title.trim(),
@@ -464,6 +476,8 @@ class RoutineRepository {
             isCustom: const Value(true),
           ),
         );
+    await _syncById(id);
+    return id;
   }
 
   Future<void> updateRoutineDetails({
@@ -481,9 +495,18 @@ class RoutineRepository {
         description: Value(description.trim()),
       ),
     );
+    await _syncById(id);
   }
 
   Future<void> deleteRoutine(int id) async {
+    if (_scheduler != null) {
+      final row = await (_db.select(_db.dailyRoutines)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (row != null) {
+        await _scheduler.cancelForRoutine(row);
+      }
+    }
     await (_db.delete(_db.dailyRoutines)..where((t) => t.id.equals(id))).go();
   }
 
@@ -515,6 +538,7 @@ class RoutineRepository {
   Future<void> updateStatus(int id, String newStatus) async {
     await (_db.update(_db.dailyRoutines)..where((t) => t.id.equals(id)))
         .write(DailyRoutinesCompanion(status: Value(newStatus)));
+    await _syncById(id);
   }
 
   /// Ganti rutinitas dengan alternatif sekategori, mencatat asal -> pengganti + alasan tanpa target ganda.
@@ -560,6 +584,7 @@ class RoutineRepository {
         status: const Value('rescheduled'),
       ),
     );
+    await _syncById(id);
   }
 
   /// Aturan deterministik untuk alasan lewati.
@@ -728,7 +753,10 @@ class LocalNotificationService {
 }
 
 final routineRepositoryProvider = Provider<RoutineRepository>((ref) {
-  return RoutineRepository(ref.watch(appDatabaseProvider));
+  return RoutineRepository(
+    ref.watch(appDatabaseProvider),
+    ref.watch(routineNotificationSchedulerProvider),
+  );
 });
 
 final notificationServiceProvider = Provider<LocalNotificationService>(

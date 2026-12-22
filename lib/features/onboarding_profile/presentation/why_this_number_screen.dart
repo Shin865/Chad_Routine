@@ -162,6 +162,18 @@ class WhyThisNumberScreen extends ConsumerWidget {
                       ),
                       const Divider(),
                       _row(
+                        'Sumber target',
+                        target?.targetSource == 'user_entered'
+                            ? 'Target sendiri (${target?.scope == 'today_only' ? 'hari ini saja' : 'berlaku seterusnya'})'
+                            : 'Otomatis (dihitung aplikasi)',
+                      ),
+                      if (target?.targetSource == 'user_entered') ...[
+                        _row(
+                          'Target aktif (Target sendiri)',
+                          '${IdFormatters.integer(target?.targetKcal ?? 0)} kkal · P ${target?.proteinG ?? '-'} g · K ${target?.carbsG ?? '-'} g${target?.carbsAutoFromRemainder == true ? ' (sisa)' : ''} · L ${target?.fatG ?? '-'} g${target?.fatAutoFromRemainder == true ? ' (sisa)' : ''}',
+                        ),
+                      ],
+                      _row(
                           'Mode Kalkulasi',
                           calc.isPortionOnlyMode
                               ? 'Tanpa Angka Kalori (Berbasis Porsi)'

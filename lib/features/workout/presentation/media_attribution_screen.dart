@@ -30,7 +30,7 @@ class MediaAttributionScreen extends StatelessWidget {
               padding: EdgeInsets.all(AppTokens.spaceMd),
               child: Text(
                 'Seluruh ilustrasi gerakan pada aplikasi ini dibundel secara offline di assets/exercises/ (tanpa video dan tanpa unduhan runtime). '
-                'Semua aset dibuat khusus untuk proyek Personal Health & Muscle Coach di bawah lisensi CC0 1.0 Universal (Public Domain).',
+                'Semua aset dibuat khusus untuk proyek ChadRoutine di bawah lisensi CC0 1.0 Universal (Public Domain).',
               ),
             ),
           ),

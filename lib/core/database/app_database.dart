@@ -44,6 +44,15 @@ class NutritionTargets extends Table {
   TextColumn get sourceNote => text()();
   BoolColumn get isPortionOnlyMode =>
       boolean().withDefault(const Constant(false))();
+  TextColumn get targetSource =>
+      text().withDefault(const Constant('auto'))(); // 'auto' | 'user_entered'
+  TextColumn get effectiveDateKey => text().nullable()(); // 'YYYY-MM-DD'
+  TextColumn get scope => text()
+      .withDefault(const Constant('ongoing'))(); // 'today_only' | 'ongoing'
+  BoolColumn get carbsAutoFromRemainder =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get fatAutoFromRemainder =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -305,6 +314,19 @@ class RecommendationLogs extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+class InAppNotifications extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get notificationId => integer().unique()();
+  IntColumn get routineId => integer().nullable()();
+  TextColumn get dateKey => text()();
+  TextColumn get title => text()();
+  TextColumn get body => text()();
+  DateTimeColumn get scheduledAt => dateTime()();
+  BoolColumn get isCanceled => boolean().withDefault(const Constant(false))();
+  BoolColumn get isRead => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 class ConsentRecords extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get consentType =>
@@ -333,6 +355,7 @@ class ConsentRecords extends Table {
   SleepLogs,
   BodyMeasurements,
   RecommendationLogs,
+  InAppNotifications,
   ConsentRecords,
 ])
 class AppDatabase extends _$AppDatabase {
@@ -341,7 +364,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -382,6 +405,17 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(dailyRoutines, dailyRoutines.isCustom);
           await m.createTable(routineActionLogs);
           await m.createTable(routineTemplates);
+        }
+        if (from < 4) {
+          await m.addColumn(nutritionTargets, nutritionTargets.targetSource);
+          await m.addColumn(
+              nutritionTargets, nutritionTargets.effectiveDateKey);
+          await m.addColumn(nutritionTargets, nutritionTargets.scope);
+          await m.addColumn(
+              nutritionTargets, nutritionTargets.carbsAutoFromRemainder);
+          await m.addColumn(
+              nutritionTargets, nutritionTargets.fatAutoFromRemainder);
+          await m.createTable(inAppNotifications);
         }
       },
       beforeOpen: (details) async {

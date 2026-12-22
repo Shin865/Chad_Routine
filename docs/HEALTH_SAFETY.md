@@ -1,6 +1,6 @@
 # Keselamatan Kesehatan (Health & Safety)
 
-Dokumen ini menetapkan batasan medis, pengaman kalkulasi, dan etika komunikasi pada **Personal Health & Muscle Coach**.
+Dokumen ini menetapkan batasan medis, pengaman kalkulasi, dan etika komunikasi pada **ChadRoutine** (*Personal Health & Muscle Coach*).
 
 ## 1. Penafian Medis (Disclaimer)
 - Aplikasi ini adalah alat bantu edukasi dan pencatatan kebugaran/nutrisi harian, **bukan pengganti nasihat, diagnosis, atau terapi medis profesional**.
@@ -17,11 +17,16 @@ Pada kondisi di atas:
 - Aplikasi tetap dapat dipakai sebagai **catatan makanan, aktivitas ringan, dan hidrasi** tanpa target defisit/surplus otomatis.
 - Aplikasi menampilkan peringatan jelas dan anjuran berkonsultasi dengan dokter atau ahli gizi terdaftar.
 
-## 3. Batas Keras Kalori Minimum Aman
+## 3. Batas Keras Kalori Minimum Aman & Validasi Target Sendiri
 Berdasarkan panduan klinis umum dewasa (NIH / Academy of Nutrition and Dietetics):
 - **Perempuan**: batas keras minimum **1.200 kkal/hari**.
 - **Laki-laki**: batas keras minimum **1.500 kkal/hari**.
-- Kalkulator **tidak pernah** menyarankan target di bawah batas keras ini. Jika hasil perhitungan defisit jatuh di bawah batas minimum, nilai dijepit (*clamped*) ke batas minimum atau pengguna diberi peringatan bahwa defisit tidak disarankan lebih lanjut.
+- **Batas atas kewajaran input target sendiri**: **6.000 kkal/hari** (validasi sanity-check agar terhindar dari salah ketik).
+- **Peringatan batas atas protein konservatif** (berdasarkan acuan rentang latihan kekuatan ISSN, di atas kebutuhan umum mayoritas pengguna rekreasional):
+  - Dengan berat badan diketahui: peringatan netral muncul bila target protein melebihi **2,5 g/kg berat badan/hari**.
+  - Tanpa berat badan: peringatan netral muncul bila target protein melebihi **250 g/hari**.
+- Untuk **Target sendiri**, kalkulator tidak memblokir keras dewasa sehat yang ingin menyimpan di bawah batas minimum atau di atas batas peringatan protein, tetapi **menampilkan peringatan netral yang jelas dan meminta konfirmasi pengguna**. Untuk kategori pengecualian (usia < 18, hamil/menyusui, gangguan makan, penyakit ginjal, dll.), target angka kustom tetap dibatasi dan diarahkan ke tenaga profesional.
+- Konsistensi energi dari makro (4/4/9 kkal/g) diperiksa dan diberi peringatan bila selisih dengan target kalori melebihi toleransi.
 
 ## 4. Etika Komunikasi & Anti Body-Shaming
 - Pilihan kondisi tubuh menggunakan bahasa netral (*"Ingin menambah berat badan/massa otot"*, *"Merasa sudah sesuai"*, *"Ingin mengurangi lemak tubuh"*), bukan label menghakimi.

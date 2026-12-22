@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
 
-/// Token desain terpusat mengikuti APP SHEET — Achromatic ledger (seed 457330982)
-/// dan references/app-screens.md. Semua warna dan ukuran diambil dari sini.
+/// Token desain terpusat mengikuti APP SHEET (taste-skill app-screens.md)
+/// dengan palet Money Flow: ground putih-keabuan, surface putih, tombol charcoal,
+/// dan SATU aksen teal tua (#0F6E6E) khusus untuk data utama & tautan penting.
 class AppTokens {
   AppTokens._();
 
-  // Ground & Surface (light only)
-  static const Color ground = Color(0xFFF8F8F8);
+  // Ground & Surface (satu tema terang saja)
+  static const Color ground = Color(0xFFF6F8F8);
   static const Color background = ground;
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFEEEEEE);
-  static const Color raised = Color(0xFFEEEEEE);
-  static const Color activeNavPill = Color(0xFFEEEEEE);
+  static const Color surfaceVariant = Color(0xFFECEFEF);
+  static const Color raised = Color(0xFFECEFEF);
+  static const Color activeNavPill = Color(0xFFECEFEF);
 
-  // Borders & Rules (1px)
-  static const Color border = Color(0xFFE6E6E6);
-  static const Color rule = Color(0xFFF0F0F0);
-  static const Color controlBorder = Color(0xFFD4D4D4);
-  static const Color gridLine = Color(0xFFE5E5E5);
+  // Borders & Rules (1dp)
+  static const Color border = Color(0xFFE4E8E8);
+  static const Color rule = Color(0xFFEEF1F1);
+  static const Color controlBorder = Color(0xFFCFD6D6);
+  static const Color gridLine = Color(0xFFE4E8E8);
 
-  // Text (semua >= 4.5:1 pada white dan #F8F8F8)
-  static const Color textPrimary = Color(0xFF0A0A0A);
-  static const Color textSecondary = Color(0xFF5F6368);
-  static const Color textFaint = Color(0xFF6B6B6B);
+  // Text (kontras >= 4.5:1 pada white dan #F6F8F8)
+  static const Color textPrimary = Color(0xFF0E1314);
+  static const Color textSecondary = Color(0xFF556062);
+  static const Color textFaint = Color(0xFF636E70);
 
-  // Actions & Data Hue
-  static const Color primary = Color(0xFF141414); // near-black primary button
-  static const Color primaryLight = Color(0xFFEEEEEE);
-  static const Color primaryDark = Color(0xFF0A0A0A);
-  static const Color dataHue =
-      Color(0xFF1D5FBF); // satu hue data utama (#1d5fbf)
-  static const Color dataHueTint = Color(0xFFEAF1FB);
+  // Actions & One Data Accent (Money Flow deep teal #0F6E6E)
+  static const Color primary = Color(0xFF171B1C); // charcoal pekat
+  static const Color primaryLight = Color(0xFFECEFEF);
+  static const Color primaryDark = Color(0xFF0E1314);
+  static const Color dataHue = Color(0xFF0F6E6E); // satu hue data utama
+  static const Color dataHueTint = Color(0xFFE6F2F2);
 
   // Semantic Status (pale pill + dark ink >= 4.5:1)
   static const Color positive = Color(0xFF247B50);
@@ -50,26 +50,26 @@ class AppTokens {
   static const Color info = dataHue;
   static const Color infoBg = dataHueTint;
 
-  static const Color neutralDeviation = Color(0xFF5F6368);
-  static const Color neutralDeviationBg = Color(0xFFEEEEEE);
+  static const Color neutralDeviation = Color(0xFF556062);
+  static const Color neutralDeviationBg = Color(0xFFECEFEF);
 
   // Typography (Geist)
   static const String fontFamily = 'Geist';
-  static const double fsTitle = 24.0;
+  static const double fsTitle = 22.0;
   static const double fsKpi = 28.0;
   static const double fsSection = 16.0;
   static const double fsBody = 14.0;
   static const double fsSmall = 12.0;
   static const double fsMin = 11.0;
 
-  // Spacing (4px base)
+  // Spacing (4dp base, rapat bergaya Money Flow)
   static const double spaceXs = 4.0;
   static const double spaceSm = 8.0;
   static const double spaceMd = 12.0;
   static const double spaceLg = 16.0;
   static const double spaceXl = 24.0;
 
-  // Radius (tight bimodal: 8 / 6 / 4)
+  // Radius (tight bimodal: 12->8 / 6 / 4)
   static const double radiusSm = 4.0;
   static const double radiusControl = 6.0;
   static const double radiusMd = 8.0;

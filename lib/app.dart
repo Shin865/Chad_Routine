@@ -28,7 +28,7 @@ class _ChadRoutineAppState extends ConsumerState<ChadRoutineApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     return MaterialApp.router(
-      title: 'Personal Health & Muscle Coach',
+      title: 'ChadRoutine',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: router,

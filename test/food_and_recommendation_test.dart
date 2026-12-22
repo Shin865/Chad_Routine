@@ -143,6 +143,10 @@ void main() {
       formulaVersion: 'v1.0.0',
       sourceNote: 'test',
       isPortionOnlyMode: false,
+      targetSource: 'auto',
+      scope: 'ongoing',
+      carbsAutoFromRemainder: false,
+      fatAutoFromRemainder: false,
       createdAt: DateTime.now(),
     );
     const summary = DailyNutritionSummary(
@@ -153,9 +157,6 @@ void main() {
       totalCarbsGX10: 2000,
       totalFatGX10: 550,
       totalFiberGX10: 200,
-      hasUnknownKcal: false,
-      hasUnknownProtein: false,
-      hasUnknownFiber: false,
       entryCount: 3,
     );
 
