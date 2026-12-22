@@ -1,0 +1,12 @@
+{
+  "name": "Personal Health & Muscle Coach",
+  "short_name": "Chad Routine",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1E6F5C",
+  "description": "Personal Health & Muscle Coach - Offline-first health, nutrition, and muscle coaching app.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}

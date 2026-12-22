@@ -1,0 +1,65 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+Thumbs.db
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IDE & Editor related
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+coverage/
+
+# Symbolication & Obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android build artifacts & local config
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.gradle/
+/android/captures/
+/android/local.properties
+
+# Signing keys & secrets (JANGAN PERNAH di-commit!)
+android/key.properties
+**/*.keystore
+**/*.jks
+**/*.p12
+**/*.pem
+.env
+.env.*
+
+# User data, exports & local backups
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.db
+backups/
+food_diary_export.csv
+chad_routine_backup.json
+
+# Local design skill tooling (bukan bagian dari kode aplikasi)
+taste-skill/
+.taste-skill/
