@@ -80,6 +80,11 @@ jobs:
           OUT_NAME="PersonalHealthMuscleCoach-${TAG}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/${OUT_NAME}"
           sha256sum "build/app/outputs/flutter-apk/${OUT_NAME}" > "build/app/outputs/flutter-apk/${OUT_NAME}.sha256"
+          if echo "$TAG" | grep -qE '-(alpha|beta|rc)'; then
+            echo "IS_PRERELEASE=true" >> "$GITHUB_ENV"
+          else
+            echo "IS_PRERELEASE=false" >> "$GITHUB_ENV"
+          fi
           echo "APK_FILE=build/app/outputs/flutter-apk/${OUT_NAME}" >> "$GITHUB_ENV"
           echo "SHA_FILE=build/app/outputs/flutter-apk/${OUT_NAME}.sha256" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
@@ -89,6 +94,7 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: "Personal Health & Muscle Coach ${{ env.RELEASE_TAG }}"
+          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
           generate_release_notes: true
           files: |
             ${{ env.APK_FILE }}
