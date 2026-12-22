@@ -10,7 +10,7 @@ Aplikasi Android **offline-first** (Flutter + Dart + SQLite/Drift) untuk membant
 
 ## Unduh & Pasang Aplikasi (Android APK)
 
-1. Buka halaman **[Releases](../../releases/latest)** di repository GitHub ini.
+1. Buka halaman **[Releases](https://github.com/Shin865/Chad_Routine/releases/latest)** di repository GitHub ini.
 2. Unduh file `PersonalHealthMuscleCoach-v*.apk` terbaru (dan opsional `.sha256` untuk verifikasi integritas file).
 3. Di ponsel Android, buka file `.apk` yang telah diunduh.
 4. Jika diminta, izinkan **"Install dari sumber tidak dikenal / Install unknown apps"** untuk browser atau file manager Anda.

@@ -144,8 +144,9 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           final target = targetAsync.valueOrNull;
           final entries = diaryAsync.valueOrNull ?? [];
           final summary = FoodRepository.aggregateEntries(dateKey, entries);
-          final hydrationMl = (hydrationAsync.valueOrNull ?? [])
-              .fold<int>(0, (s, h) => s + h.amountMl);
+          final hydrationMl =
+              (hydrationAsync.valueOrNull ?? const <HydrationLog>[])
+                  .fold<int>(0, (int s, HydrationLog h) => s + h.amountMl);
           final routines = routinesAsync.valueOrNull ?? [];
           final mealPlans = mealPlanAsync.valueOrNull ?? [];
           final completedRoutines =
