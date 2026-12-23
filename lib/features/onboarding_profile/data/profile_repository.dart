@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/utils/formatters.dart';
 import '../../nutrition/domain/nutrition_calculator_service.dart';
 
 class ProfileRepository {
@@ -26,10 +27,149 @@ class ProfileRepository {
   }
 
   Stream<NutritionTarget?> watchLatestTarget() {
+    final todayKey = IdFormatters.dateKey(DateTime.now());
+    return watchEffectiveTargetForDate(todayKey);
+  }
+
+  /// Mengambil target yang berlaku untuk [dateKey]:
+  /// prioritas target 'today_only' untuk dateKey tersebut, jika tidak ada
+  /// gunakan target 'ongoing' terbaru (custom atau auto).
+  Stream<NutritionTarget?> watchEffectiveTargetForDate(String dateKey) {
     return (_db.select(_db.nutritionTargets)
-          ..orderBy([(t) => OrderingTerm.desc(t.id)])
-          ..limit(1))
-        .watchSingleOrNull();
+          ..orderBy([(t) => OrderingTerm.desc(t.id)]))
+        .watch()
+        .map((rows) {
+      if (rows.isEmpty) return null;
+      final todayOnly = rows
+          .where(
+              (r) => r.scope == 'today_only' && r.effectiveDateKey == dateKey)
+          .firstOrNull;
+      if (todayOnly != null) return todayOnly;
+      return rows.where((r) => r.scope != 'today_only').firstOrNull ??
+          rows.first;
+    });
+  }
+
+  Future<CustomTargetValidationResult> saveCustomTarget({
+    required int targetKcal,
+    required int proteinG,
+    int? carbsG,
+    int? fatG,
+    required String scope, // 'today_only' | 'ongoing'
+    required String dateKey,
+  }) async {
+    final profile = await getActiveProfile();
+    if (profile == null) {
+      return const CustomTargetValidationResult(
+        isValid: false,
+        errorMessage: 'Profil belum diisi.',
+      );
+    }
+
+    final sex = BiologicalSex.values.firstWhere(
+      (e) => e.name == profile.biologicalSex,
+      orElse: () => BiologicalSex.male,
+    );
+    final flags = (jsonDecode(profile.medicalFlagsJson) as List)
+        .map((e) => e.toString())
+        .toList();
+    final weightKg =
+        profile.weightKgX10 != null ? profile.weightKgX10! / 10.0 : null;
+
+    final validation = _calculator.validateCustomTarget(
+      targetKcal: targetKcal,
+      proteinG: proteinG,
+      carbsG: carbsG,
+      fatG: fatG,
+      sex: sex,
+      weightKg: weightKg,
+      age: profile.age,
+      medicalFlags: flags,
+    );
+
+    if (!validation.isValid) return validation;
+
+    final fiberG = ((targetKcal / 1000.0) * 14.0).round();
+    final latest = await getLatestTarget();
+    final hydrationMl = latest?.hydrationMl ?? 2000;
+    final noteParts = <String>[
+      'Target sendiri (${scope == 'today_only' ? 'hari ini saja' : 'berlaku seterusnya'}).',
+      if (validation.carbsAutoFromRemainder)
+        'Karbohidrat dihitung dari sisa energi (4/4/9).',
+      if (validation.fatAutoFromRemainder)
+        'Lemak dihitung dari sisa energi (4/4/9).',
+    ];
+
+    await _db.into(_db.nutritionTargets).insert(
+          NutritionTargetsCompanion.insert(
+            profileId: profile.id,
+            targetKcal: Value(targetKcal),
+            proteinG: Value(proteinG),
+            carbsG: Value(validation.resolvedCarbsG),
+            fatG: Value(validation.resolvedFatG),
+            fiberG: Value(fiberG),
+            hydrationMl: hydrationMl,
+            bmrKcal: Value(latest?.bmrKcal),
+            tdeeKcal: Value(latest?.tdeeKcal),
+            formulaVersion: NutritionCalculatorService.currentFormulaVersion,
+            sourceNote: noteParts.join(' '),
+            isPortionOnlyMode: const Value(false),
+            targetSource: const Value('user_entered'),
+            effectiveDateKey: Value(dateKey),
+            scope: Value(scope),
+            carbsAutoFromRemainder: Value(validation.carbsAutoFromRemainder),
+            fatAutoFromRemainder: Value(validation.fatAutoFromRemainder),
+          ),
+        );
+
+    return validation;
+  }
+
+  Future<NutritionCalculationResult?> revertToAutoTarget() async {
+    final profile = await getActiveProfile();
+    if (profile == null) return null;
+    final sex = BiologicalSex.values.firstWhere(
+      (e) => e.name == profile.biologicalSex,
+      orElse: () => BiologicalSex.male,
+    );
+    final act = ActivityLevel.values.firstWhere(
+      (e) => e.name == profile.activityLevel,
+      orElse: () => ActivityLevel.light,
+    );
+    final goal = GoalType.values.firstWhere(
+      (e) => e.name == profile.goalType,
+      orElse: () => GoalType.maintenance,
+    );
+    final bodyChoice = profile.bodyConditionChoice == null
+        ? null
+        : BodyConditionChoice.values.firstWhere(
+            (e) => e.name == profile.bodyConditionChoice,
+            orElse: () => BodyConditionChoice.maintain,
+          );
+    final allergies = (jsonDecode(profile.allergiesJson) as List)
+        .map((e) => e.toString())
+        .toList();
+    final flags = (jsonDecode(profile.medicalFlagsJson) as List)
+        .map((e) => e.toString())
+        .toList();
+
+    return saveProfileAndRecalculate(
+      name: profile.name,
+      age: profile.age,
+      sex: sex,
+      activityLevel: act,
+      bodyConditionChoice: bodyChoice,
+      overrideGoalType: goal,
+      weightKg:
+          profile.weightKgX10 != null ? profile.weightKgX10! / 10.0 : null,
+      heightCm:
+          profile.heightCmX10 != null ? profile.heightCmX10! / 10.0 : null,
+      calorieHiddenMode: profile.calorieHiddenMode,
+      allergies: allergies,
+      medicalFlags: flags,
+      preferredWorkoutMode: profile.preferredWorkoutMode,
+      workdayMode: profile.workdayMode,
+    );
   }
 
   Future<NutritionTarget?> getLatestTarget() {

@@ -88,12 +88,150 @@ class NutritionCalculationResult {
   });
 }
 
+class CustomTargetValidationResult {
+  final bool isValid;
+  final bool requiresProfessionalReferral;
+  final String? errorMessage;
+  final List<String> warnings;
+  final int? resolvedCarbsG;
+  final int? resolvedFatG;
+  final bool carbsAutoFromRemainder;
+  final bool fatAutoFromRemainder;
+
+  const CustomTargetValidationResult({
+    required this.isValid,
+    this.requiresProfessionalReferral = false,
+    this.errorMessage,
+    this.warnings = const [],
+    this.resolvedCarbsG,
+    this.resolvedFatG,
+    this.carbsAutoFromRemainder = false,
+    this.fatAutoFromRemainder = false,
+  });
+}
+
 /// Layanan kalkulasi nutrisi deterministik.
 /// AI tidak pernah menghitung atau mengubah angka di kelas ini.
 class NutritionCalculatorService {
   static const String currentFormulaVersion = 'v1.0.0';
+  // Batas aman klinis umum dewasa (NIH / Academy of Nutrition and Dietetics)
   static const int minSafeKcalMale = 1500;
   static const int minSafeKcalFemale = 1200;
+  static const int maxReasonableKcal = 6000;
+  // Acuan atas konservatif protein (ISSN 1,4-2,0 g/kg; peringatan di atas 2,5 g/kg atau >250 g tanpa data berat)
+  static const double maxProteinWarningGPerKg = 2.5;
+  static const int maxProteinWarningWithoutWeightG = 250;
+
+  CustomTargetValidationResult validateCustomTarget({
+    required int targetKcal,
+    required int proteinG,
+    int? carbsG,
+    int? fatG,
+    required BiologicalSex sex,
+    double? weightKg,
+    required int age,
+    List<String> medicalFlags = const [],
+  }) {
+    if (age < 18 || medicalFlags.isNotEmpty) {
+      return const CustomTargetValidationResult(
+        isValid: false,
+        requiresProfessionalReferral: true,
+        errorMessage:
+            'Target kalori kustom diblokir untuk usia < 18 tahun atau kondisi medis khusus. Silakan konsultasikan dengan dokter atau ahli gizi.',
+      );
+    }
+    if (targetKcal <= 0 || proteinG <= 0) {
+      return const CustomTargetValidationResult(
+        isValid: false,
+        errorMessage:
+            'Kalori dan protein target harus berupa angka bulat positif.',
+      );
+    }
+    if (targetKcal > maxReasonableKcal) {
+      return const CustomTargetValidationResult(
+        isValid: false,
+        errorMessage:
+            'Target kalori melebihi batas wajar ($maxReasonableKcal kkal/hari).',
+      );
+    }
+    if ((carbsG != null && carbsG < 0) || (fatG != null && fatG < 0)) {
+      return const CustomTargetValidationResult(
+        isValid: false,
+        errorMessage: 'Karbohidrat dan lemak tidak boleh negatif.',
+      );
+    }
+
+    final warnings = <String>[];
+    final safeFloor =
+        sex == BiologicalSex.male ? minSafeKcalMale : minSafeKcalFemale;
+    if (targetKcal < safeFloor) {
+      warnings.add(
+        'Target berada di bawah batas aman umum ($safeFloor kkal/hari, acuan NIH/AND). Pastikan keputusan ini sudah dipertimbangkan dengan tenaga kesehatan.',
+      );
+    }
+    if (weightKg != null && weightKg > 0) {
+      final ratio = proteinG / weightKg;
+      if (ratio > maxProteinWarningGPerKg) {
+        warnings.add(
+          'Protein ${ratio.toStringAsFixed(1)} g/kg berada di atas rentang umum ($maxProteinWarningGPerKg g/kg). Pastikan hidrasi cukup dan pertimbangkan konsultasi ahli gizi.',
+        );
+      }
+    } else if (proteinG > maxProteinWarningWithoutWeightG) {
+      warnings.add(
+        'Target protein cukup tinggi (> $maxProteinWarningWithoutWeightG g/hari). Pastikan sudah sesuai kebutuhan tubuh Anda.',
+      );
+    }
+
+    int finalFatG;
+    int finalCarbsG;
+    bool fatAuto = false;
+    bool carbsAuto = false;
+    final proteinKcal = proteinG * 4;
+
+    if (fatG == null && carbsG == null) {
+      // Hitung lemak 25% lalu karbo dari sisa
+      final remainingAfterProtein = math.max(0, targetKcal - proteinKcal);
+      finalFatG = math.min(
+        (remainingAfterProtein / 9.0).floor(),
+        ((targetKcal * 0.25) / 9.0).round(),
+      );
+      final remainingForCarbs =
+          math.max(0, remainingAfterProtein - finalFatG * 9);
+      finalCarbsG = (remainingForCarbs / 4.0).round();
+      fatAuto = true;
+      carbsAuto = true;
+    } else if (fatG != null && carbsG == null) {
+      finalFatG = fatG;
+      final remaining = math.max(0, targetKcal - proteinKcal - finalFatG * 9);
+      finalCarbsG = (remaining / 4.0).round();
+      carbsAuto = true;
+    } else if (fatG == null && carbsG != null) {
+      finalCarbsG = carbsG;
+      final remaining = math.max(0, targetKcal - proteinKcal - finalCarbsG * 4);
+      finalFatG = (remaining / 9.0).round();
+      fatAuto = true;
+    } else {
+      finalCarbsG = carbsG!;
+      finalFatG = fatG!;
+      final macroKcal = proteinKcal + finalCarbsG * 4 + finalFatG * 9;
+      final diff = (macroKcal - targetKcal).abs();
+      final tolerance = (targetKcal * 0.1).clamp(50.0, 200.0);
+      if (diff > tolerance) {
+        warnings.add(
+          'Total energi makro (4/4/9 = $macroKcal kkal) berbeda dari target kalori ($targetKcal kkal).',
+        );
+      }
+    }
+
+    return CustomTargetValidationResult(
+      isValid: true,
+      warnings: warnings,
+      resolvedCarbsG: finalCarbsG,
+      resolvedFatG: finalFatG,
+      carbsAutoFromRemainder: carbsAuto,
+      fatAutoFromRemainder: fatAuto,
+    );
+  }
 
   static double activityFactorFor(ActivityLevel level) {
     return switch (level) {

@@ -1,4 +1,4 @@
-# Personal Health & Muscle Coach
+# ChadRoutine
 
 Aplikasi Android **offline-first** (Flutter + Dart + SQLite/Drift) untuk membantu perencanaan kesehatan harian, pencatatan nutrisi prioritas pangan Indonesia, hidrasi, tidur, progres tubuh, dan program latihan otot pemula (rumah & gym).
 
@@ -11,10 +11,10 @@ Aplikasi Android **offline-first** (Flutter + Dart + SQLite/Drift) untuk membant
 ## Unduh & Pasang Aplikasi (Android APK)
 
 1. Buka halaman **[Releases](https://github.com/Shin865/Chad_Routine/releases/latest)** di repository GitHub ini.
-2. Unduh file `PersonalHealthMuscleCoach-v*.apk` terbaru (dan opsional `.sha256` untuk verifikasi integritas file).
+2. Unduh file `ChadRoutine-v*.apk` terbaru (dan opsional `.sha256` untuk verifikasi integritas file).
 3. Di ponsel Android, buka file `.apk` yang telah diunduh.
 4. Jika diminta, izinkan **"Install dari sumber tidak dikenal / Install unknown apps"** untuk browser atau file manager Anda.
-5. Tekan **Install**, lalu buka aplikasi **Personal Health & Muscle Coach**.
+5. Tekan **Install**, lalu buka aplikasi **ChadRoutine**.
 
 > **Catatan Update**: Untuk memperbarui ke versi lebih baru, cukup install APK rilis terbaru di atas versi lama **tanpa uninstall** agar data lokal Anda tetap aman.
 

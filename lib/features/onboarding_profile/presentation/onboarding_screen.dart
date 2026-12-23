@@ -112,7 +112,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mulai Personal Health Coach')),
+      appBar: AppBar(title: const Text('Mulai ChadRoutine')),
       body: ListView(
         padding: const EdgeInsets.all(AppTokens.spaceMd),
         children: [

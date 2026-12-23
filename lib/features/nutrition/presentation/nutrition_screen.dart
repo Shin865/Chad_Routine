@@ -37,6 +37,7 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     final profile = ref.watch(activeProfileProvider).valueOrNull;
     final target = ref.watch(latestTargetProvider).valueOrNull;
     final entriesAsync = ref.watch(dailyDiaryEntriesProvider(dateKey));
+    final summaryAsync = ref.watch(dailyNutritionSummaryProvider(dateKey));
 
     return Scaffold(
       appBar: AppBar(
@@ -111,7 +112,8 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
           onRetry: () => ref.invalidate(dailyDiaryEntriesProvider(dateKey)),
         ),
         data: (entries) {
-          final summary = FoodRepository.aggregateEntries(dateKey, entries);
+          final summary = summaryAsync.valueOrNull ??
+              FoodRepository.aggregateEntries(dateKey, entries);
           final calorieHidden = profile?.calorieHiddenMode ?? false;
           final gap = FoodRecommendationService.computeGap(
             target: target,
@@ -219,8 +221,8 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                                   ],
                                 ),
                                 subtitle: Text(
-                                  '${e.grams} g • ${calorieHidden ? 'Mode porsi' : (e.estimatedKcalMin != null && e.estimatedKcalMax != null ? '${e.estimatedKcalMin}–${e.estimatedKcalMax} kkal (est.)' : IdFormatters.formatNullableKcal(e.kcal))} • P ${e.proteinGX10 != null ? IdFormatters.decimal1FromX10(e.proteinGX10!) : 'unknown'}g'
-                                  '${e.confidenceLevel == 'low' ? ' • Kepercayaan rendah' : ''}',
+                                  '${e.grams} g · ${calorieHidden ? 'Mode porsi' : (e.estimatedKcalMin != null && e.estimatedKcalMax != null ? '${e.estimatedKcalMin}–${e.estimatedKcalMax} kkal (est.)' : IdFormatters.formatNullableKcal(e.kcal))} · P ${e.proteinGX10 != null ? '${IdFormatters.decimal1FromX10(e.proteinGX10!)} g' : '-'}'
+                                  '${e.confidenceLevel == 'low' ? ' · Kepercayaan rendah' : ''}',
                                 ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -284,9 +286,11 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
               )
             else ...[
               Wrap(
-                spacing: 12,
+                spacing: 8,
                 runSpacing: 8,
                 children: [
+                  _metricChip(
+                      'Porsi tercatat', '${summary.portionCount} porsi', null),
                   _metricChip(
                       'Kalori',
                       '${summary.totalKcal} / ${target?.targetKcal ?? '-'} kkal',
@@ -309,15 +313,22 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                       gap.remainingFiberG),
                 ],
               ),
-              if (summary.hasUnknownFiber ||
-                  summary.hasUnknownKcal ||
-                  summary.hasUnknownProtein)
-                const Padding(
-                  padding: EdgeInsets.only(top: 8),
+              if (summary.unknownProteinCount > 0 ||
+                  summary.hasUnknownFiber ||
+                  summary.hasUnknownKcal)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'Catatan: Sebagian item memiliki nilai nutrisi tidak diketahui (unknown) dan tidak dianggap 0.',
-                    style:
-                        TextStyle(fontSize: 11, color: AppTokens.textSecondary),
+                    [
+                      if (summary.unknownProteinCount > 0)
+                        '${summary.unknownProteinCount} item tanpa data protein',
+                      if (summary.unknownKcalCount > 0)
+                        '${summary.unknownKcalCount} item tanpa data kalori',
+                      if (summary.unknownFiberCount > 0)
+                        '${summary.unknownFiberCount} item tanpa data serat',
+                    ].join(' · '),
+                    style: const TextStyle(
+                        fontSize: 11, color: AppTokens.textSecondary),
                   ),
                 ),
             ],
@@ -435,11 +446,19 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                               icon: const Icon(Icons.add_circle_outline,
                                   color: AppTokens.primary),
                               onPressed: () async {
+                                final hour = DateTime.now().hour;
+                                final slot = hour < 10
+                                    ? 'sarapan'
+                                    : (hour < 15
+                                        ? 'makan_siang'
+                                        : (hour < 18
+                                            ? 'snack_sore'
+                                            : 'makan_malam'));
                                 await ref
                                     .read(foodRepositoryProvider)
                                     .logFoodEntry(
                                       dateKey: dateKey,
-                                      mealSlot: 'makan_siang',
+                                      mealSlot: slot,
                                       food: rec.food,
                                       grams: rec.recommendedGrams,
                                     );

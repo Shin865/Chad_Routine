@@ -14,9 +14,11 @@ class DailyNutritionSummary {
   final int totalCarbsGX10;
   final int totalFatGX10;
   final int totalFiberGX10;
-  final bool hasUnknownKcal;
-  final bool hasUnknownProtein;
-  final bool hasUnknownFiber;
+  final int unknownKcalCount;
+  final int unknownProteinCount;
+  final int unknownCarbsCount;
+  final int unknownFatCount;
+  final int unknownFiberCount;
   final int entryCount;
 
   const DailyNutritionSummary({
@@ -27,16 +29,29 @@ class DailyNutritionSummary {
     required this.totalCarbsGX10,
     required this.totalFatGX10,
     required this.totalFiberGX10,
-    required this.hasUnknownKcal,
-    required this.hasUnknownProtein,
-    required this.hasUnknownFiber,
+    this.unknownKcalCount = 0,
+    this.unknownProteinCount = 0,
+    this.unknownCarbsCount = 0,
+    this.unknownFatCount = 0,
+    this.unknownFiberCount = 0,
     required this.entryCount,
   });
+
+  /// Alias konsisten untuk "Porsi tercatat" = jumlah entri/porsi makanan hari ini.
+  int get portionCount => entryCount;
+
+  bool get hasUnknownKcal => unknownKcalCount > 0;
+  bool get hasUnknownProtein => unknownProteinCount > 0;
+  bool get hasUnknownFiber => unknownFiberCount > 0;
 
   int get proteinG => (totalProteinGX10 / 10.0).round();
   int get carbsG => (totalCarbsGX10 / 10.0).round();
   int get fatG => (totalFatGX10 / 10.0).round();
   int get fiberG => (totalFiberGX10 / 10.0).round();
+
+  String? get unknownProteinLabel => unknownProteinCount > 0
+      ? '$unknownProteinCount item tanpa data protein'
+      : null;
 }
 
 class CustomFoodValidationResult {
@@ -342,37 +357,10 @@ class FoodRepository {
         );
   }
 
+  /// Mengubah gramasi entri diary selalu menggunakan SNAPSHOT nutrisi yang tersimpan
+  /// pada entri diary tersebut, sehingga edit/hapus makanan master tidak merusak riwayat.
   Future<void> updateDiaryEntryGrams(FoodDiaryEntry entry, int newGrams) async {
-    if (entry.foodId != null) {
-      final food = await (_db.select(_db.foodItems)
-            ..where((t) => t.id.equals(entry.foodId!)))
-          .getSingleOrNull();
-      if (food != null) {
-        final kcal = scaleNutrient(food.kcalPer100g, newGrams);
-        final prot = scaleNutrient(food.proteinGX10Per100g, newGrams);
-        final carb = scaleNutrient(food.carbsGX10Per100g, newGrams);
-        final fat = scaleNutrient(food.fatGX10Per100g, newGrams);
-        final fiber = scaleNutrient(food.fiberGX10Per100g, newGrams);
-        final hasUnknown = kcal == null ||
-            prot == null ||
-            carb == null ||
-            fat == null ||
-            fiber == null;
-
-        await (_db.update(_db.foodDiaryEntries)
-              ..where((t) => t.id.equals(entry.id)))
-            .write(FoodDiaryEntriesCompanion(
-          grams: Value(newGrams),
-          kcal: Value(kcal),
-          proteinGX10: Value(prot),
-          carbsGX10: Value(carb),
-          fatGX10: Value(fat),
-          fiberGX10: Value(fiber),
-          hasUnknownNutrients: Value(hasUnknown),
-        ));
-        return;
-      }
-    }
+    if (newGrams <= 0) return;
     final factor = entry.grams > 0 ? newGrams / entry.grams : 1.0;
     await (_db.update(_db.foodDiaryEntries)
           ..where((t) => t.id.equals(entry.id)))
@@ -511,25 +499,35 @@ class FoodRepository {
     int carb = 0;
     int fat = 0;
     int fiber = 0;
-    bool unkKcal = false;
-    bool unkProt = false;
-    bool unkFiber = false;
+    int unkKcal = 0;
+    int unkProt = 0;
+    int unkCarb = 0;
+    int unkFat = 0;
+    int unkFiber = 0;
 
     for (final e in entries) {
       if (e.kcal == null) {
-        unkKcal = true;
+        unkKcal++;
       } else {
         kcal += e.kcal!;
       }
       if (e.proteinGX10 == null) {
-        unkProt = true;
+        unkProt++;
       } else {
         prot += e.proteinGX10!;
       }
-      if (e.carbsGX10 != null) carb += e.carbsGX10!;
-      if (e.fatGX10 != null) fat += e.fatGX10!;
+      if (e.carbsGX10 == null) {
+        unkCarb++;
+      } else {
+        carb += e.carbsGX10!;
+      }
+      if (e.fatGX10 == null) {
+        unkFat++;
+      } else {
+        fat += e.fatGX10!;
+      }
       if (e.fiberGX10 == null) {
-        unkFiber = true;
+        unkFiber++;
       } else {
         fiber += e.fiberGX10!;
       }
@@ -543,9 +541,11 @@ class FoodRepository {
       totalCarbsGX10: carb,
       totalFatGX10: fat,
       totalFiberGX10: fiber,
-      hasUnknownKcal: unkKcal,
-      hasUnknownProtein: unkProt,
-      hasUnknownFiber: unkFiber,
+      unknownKcalCount: unkKcal,
+      unknownProteinCount: unkProt,
+      unknownCarbsCount: unkCarb,
+      unknownFatCount: unkFat,
+      unknownFiberCount: unkFiber,
       entryCount: entries.length,
     );
   }
@@ -562,4 +562,12 @@ final foodRepositoryProvider = Provider<FoodRepository>((ref) {
 final dailyDiaryEntriesProvider =
     StreamProvider.family<List<FoodDiaryEntry>, String>((ref, dateKey) {
   return ref.watch(foodRepositoryProvider).watchEntriesForDate(dateKey);
+});
+
+/// Single source of truth untuk ringkasan "Porsi tercatat", kalori, protein, dan makro harian.
+final dailyNutritionSummaryProvider =
+    Provider.family<AsyncValue<DailyNutritionSummary>, String>((ref, dateKey) {
+  final entriesAsync = ref.watch(dailyDiaryEntriesProvider(dateKey));
+  return entriesAsync
+      .whenData((entries) => FoodRepository.aggregateEntries(dateKey, entries));
 });

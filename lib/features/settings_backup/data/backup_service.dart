@@ -110,8 +110,7 @@ class BackupService {
       throw const FormatException('Struktur backup rusak atau tidak lengkap.');
     }
     if (payload['app'] != 'chad_routine') {
-      throw const FormatException(
-          'File bukan backup aplikasi Personal Health & Muscle Coach.');
+      throw const FormatException('File bukan backup aplikasi ChadRoutine.');
     }
     final schemaVer = payload['schemaVersion'];
     if (schemaVer is! int || schemaVer > _db.schemaVersion) {

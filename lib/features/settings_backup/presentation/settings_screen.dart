@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../routine/data/routine_notification_scheduler.dart';
 import '../data/backup_service.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -13,15 +14,86 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  RoutineNotificationConfig _notifConfig = const RoutineNotificationConfig();
+  bool _exactAlarmAllowed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      final scheduler = ref.read(routineNotificationSchedulerProvider);
+      final cfg = await scheduler.loadConfig();
+      final exact = await scheduler.canScheduleExactAlarms();
+      if (mounted) {
+        setState(() {
+          _notifConfig = cfg;
+          _exactAlarmAllowed = exact;
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final backup = ref.read(backupServiceProvider);
+    final scheduler = ref.read(routineNotificationSchedulerProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan, Backup & Keamanan')),
       body: ListView(
-        padding: const EdgeInsets.all(AppTokens.spaceMd),
+        padding: const EdgeInsets.all(AppTokens.spaceLg),
         children: [
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SwitchListTile(
+                  title: const Text('Pengingat rutinitas'),
+                  subtitle: Text(
+                    'Kirim notifikasi ${_notifConfig.leadMinutes} menit sebelum jadwal rutinitas. '
+                    '${_exactAlarmAllowed ? 'Alarm tepat diizinkan.' : 'Mode tidak-tepat (izin alarm tepat belum aktif; beberapa vendor HP seperti Xiaomi dapat menunda notifikasi saat hemat baterai).'}',
+                  ),
+                  value: _notifConfig.enabled,
+                  onChanged: (v) async {
+                    final next = RoutineNotificationConfig(
+                      enabled: v,
+                      leadMinutes: _notifConfig.leadMinutes,
+                    );
+                    await scheduler.saveConfig(next);
+                    if (v) {
+                      await scheduler.requestPermissionIfNeeded();
+                    }
+                    if (mounted) setState(() => _notifConfig = next);
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Row(
+                    children: [
+                      const Text('Jarak waktu: ',
+                          style: TextStyle(fontSize: AppTokens.fsSmall)),
+                      for (final m in const [5, 10, 15]) ...[
+                        const SizedBox(width: 6),
+                        ChoiceChip(
+                          label: Text('$m mnt'),
+                          selected: _notifConfig.leadMinutes == m,
+                          onSelected: (_) async {
+                            final next = RoutineNotificationConfig(
+                              enabled: _notifConfig.enabled,
+                              leadMinutes: m,
+                            );
+                            await scheduler.saveConfig(next);
+                            if (mounted) setState(() => _notifConfig = next);
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           Card(
             child: Column(
               children: [

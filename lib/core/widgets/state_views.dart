@@ -288,18 +288,27 @@ class DataSourceBadge extends StatelessWidget {
   }
 }
 
-/// Tanda produk sederhana dalam warna aksen dataHue (#1d5fbf) — bukan kotak hitam berhuruf.
+/// Tanda produk sederhana bergaya Money Flow: persegi membulat teal tua (#0F6E6E)
+/// dengan simbol garis pulse/ritme putih (bukan huruf di kotak hitam).
 class ProductMark extends StatelessWidget {
   const ProductMark({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Personal Health & Muscle Coach',
-      child: const Icon(
-        Icons.monitor_heart_outlined,
-        size: 20,
-        color: AppTokens.dataHue,
+      label: 'ChadRoutine',
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: AppTokens.dataHue,
+          borderRadius: BorderRadius.circular(AppTokens.radiusControl),
+        ),
+        child: const Icon(
+          Icons.show_chart_rounded,
+          size: 18,
+          color: AppTokens.surface,
+        ),
       ),
     );
   }

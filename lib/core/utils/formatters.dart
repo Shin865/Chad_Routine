@@ -26,21 +26,22 @@ class IdFormatters {
 
   static String idr(int amount) => _idrFormat.format(amount);
 
-  static String dateKey(DateTime dt) => _dateKeyFormat.format(dt);
+  static String dateKey(DateTime dt) => _dateKeyFormat.format(dt.toLocal());
 
-  static String displayDate(DateTime dt) => _displayDateFormat.format(dt);
+  static String displayDate(DateTime dt) =>
+      _displayDateFormat.format(dt.toLocal());
 
-  static String shortDate(DateTime dt) => _shortDateFormat.format(dt);
+  static String shortDate(DateTime dt) => _shortDateFormat.format(dt.toLocal());
 
-  static String time(DateTime dt) => _timeFormat.format(dt);
+  static String time(DateTime dt) => _timeFormat.format(dt.toLocal());
 
   static String formatNullableGramX10(int? valueX10) {
-    if (valueX10 == null) return 'Tidak diketahui';
+    if (valueX10 == null) return '-';
     return '${decimal1FromX10(valueX10)} g';
   }
 
   static String formatNullableKcal(int? kcal) {
-    if (kcal == null) return 'Tidak diketahui';
+    if (kcal == null) return '-';
     return '${integer(kcal)} kkal';
   }
 }

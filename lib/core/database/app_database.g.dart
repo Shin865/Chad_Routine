@@ -879,6 +879,47 @@ class $NutritionTargetsTable extends NutritionTargets
       defaultConstraints: GeneratedColumn.constraintIsAlways(
           'CHECK ("is_portion_only_mode" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _targetSourceMeta =
+      const VerificationMeta('targetSource');
+  @override
+  late final GeneratedColumn<String> targetSource = GeneratedColumn<String>(
+      'target_source', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('auto'));
+  static const VerificationMeta _effectiveDateKeyMeta =
+      const VerificationMeta('effectiveDateKey');
+  @override
+  late final GeneratedColumn<String> effectiveDateKey = GeneratedColumn<String>(
+      'effective_date_key', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+      'scope', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('ongoing'));
+  static const VerificationMeta _carbsAutoFromRemainderMeta =
+      const VerificationMeta('carbsAutoFromRemainder');
+  @override
+  late final GeneratedColumn<bool> carbsAutoFromRemainder =
+      GeneratedColumn<bool>('carbs_auto_from_remainder', aliasedName, false,
+          type: DriftSqlType.bool,
+          requiredDuringInsert: false,
+          defaultConstraints: GeneratedColumn.constraintIsAlways(
+              'CHECK ("carbs_auto_from_remainder" IN (0, 1))'),
+          defaultValue: const Constant(false));
+  static const VerificationMeta _fatAutoFromRemainderMeta =
+      const VerificationMeta('fatAutoFromRemainder');
+  @override
+  late final GeneratedColumn<bool> fatAutoFromRemainder = GeneratedColumn<bool>(
+      'fat_auto_from_remainder', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("fat_auto_from_remainder" IN (0, 1))'),
+      defaultValue: const Constant(false));
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -902,6 +943,11 @@ class $NutritionTargetsTable extends NutritionTargets
         formulaVersion,
         sourceNote,
         isPortionOnlyMode,
+        targetSource,
+        effectiveDateKey,
+        scope,
+        carbsAutoFromRemainder,
+        fatAutoFromRemainder,
         createdAt
       ];
   @override
@@ -983,6 +1029,34 @@ class $NutritionTargetsTable extends NutritionTargets
           isPortionOnlyMode.isAcceptableOrUnknown(
               data['is_portion_only_mode']!, _isPortionOnlyModeMeta));
     }
+    if (data.containsKey('target_source')) {
+      context.handle(
+          _targetSourceMeta,
+          targetSource.isAcceptableOrUnknown(
+              data['target_source']!, _targetSourceMeta));
+    }
+    if (data.containsKey('effective_date_key')) {
+      context.handle(
+          _effectiveDateKeyMeta,
+          effectiveDateKey.isAcceptableOrUnknown(
+              data['effective_date_key']!, _effectiveDateKeyMeta));
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+          _scopeMeta, scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta));
+    }
+    if (data.containsKey('carbs_auto_from_remainder')) {
+      context.handle(
+          _carbsAutoFromRemainderMeta,
+          carbsAutoFromRemainder.isAcceptableOrUnknown(
+              data['carbs_auto_from_remainder']!, _carbsAutoFromRemainderMeta));
+    }
+    if (data.containsKey('fat_auto_from_remainder')) {
+      context.handle(
+          _fatAutoFromRemainderMeta,
+          fatAutoFromRemainder.isAcceptableOrUnknown(
+              data['fat_auto_from_remainder']!, _fatAutoFromRemainderMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -1022,6 +1096,17 @@ class $NutritionTargetsTable extends NutritionTargets
           .read(DriftSqlType.string, data['${effectivePrefix}source_note'])!,
       isPortionOnlyMode: attachedDatabase.typeMapping.read(
           DriftSqlType.bool, data['${effectivePrefix}is_portion_only_mode'])!,
+      targetSource: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}target_source'])!,
+      effectiveDateKey: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}effective_date_key']),
+      scope: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}scope'])!,
+      carbsAutoFromRemainder: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool,
+          data['${effectivePrefix}carbs_auto_from_remainder'])!,
+      fatAutoFromRemainder: attachedDatabase.typeMapping.read(DriftSqlType.bool,
+          data['${effectivePrefix}fat_auto_from_remainder'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
     );
@@ -1047,6 +1132,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
   final String formulaVersion;
   final String sourceNote;
   final bool isPortionOnlyMode;
+  final String targetSource;
+  final String? effectiveDateKey;
+  final String scope;
+  final bool carbsAutoFromRemainder;
+  final bool fatAutoFromRemainder;
   final DateTime createdAt;
   const NutritionTarget(
       {required this.id,
@@ -1062,6 +1152,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
       required this.formulaVersion,
       required this.sourceNote,
       required this.isPortionOnlyMode,
+      required this.targetSource,
+      this.effectiveDateKey,
+      required this.scope,
+      required this.carbsAutoFromRemainder,
+      required this.fatAutoFromRemainder,
       required this.createdAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1093,6 +1188,13 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
     map['formula_version'] = Variable<String>(formulaVersion);
     map['source_note'] = Variable<String>(sourceNote);
     map['is_portion_only_mode'] = Variable<bool>(isPortionOnlyMode);
+    map['target_source'] = Variable<String>(targetSource);
+    if (!nullToAbsent || effectiveDateKey != null) {
+      map['effective_date_key'] = Variable<String>(effectiveDateKey);
+    }
+    map['scope'] = Variable<String>(scope);
+    map['carbs_auto_from_remainder'] = Variable<bool>(carbsAutoFromRemainder);
+    map['fat_auto_from_remainder'] = Variable<bool>(fatAutoFromRemainder);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1122,6 +1224,13 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
       formulaVersion: Value(formulaVersion),
       sourceNote: Value(sourceNote),
       isPortionOnlyMode: Value(isPortionOnlyMode),
+      targetSource: Value(targetSource),
+      effectiveDateKey: effectiveDateKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effectiveDateKey),
+      scope: Value(scope),
+      carbsAutoFromRemainder: Value(carbsAutoFromRemainder),
+      fatAutoFromRemainder: Value(fatAutoFromRemainder),
       createdAt: Value(createdAt),
     );
   }
@@ -1143,6 +1252,13 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
       formulaVersion: serializer.fromJson<String>(json['formulaVersion']),
       sourceNote: serializer.fromJson<String>(json['sourceNote']),
       isPortionOnlyMode: serializer.fromJson<bool>(json['isPortionOnlyMode']),
+      targetSource: serializer.fromJson<String>(json['targetSource']),
+      effectiveDateKey: serializer.fromJson<String?>(json['effectiveDateKey']),
+      scope: serializer.fromJson<String>(json['scope']),
+      carbsAutoFromRemainder:
+          serializer.fromJson<bool>(json['carbsAutoFromRemainder']),
+      fatAutoFromRemainder:
+          serializer.fromJson<bool>(json['fatAutoFromRemainder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1163,6 +1279,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
       'formulaVersion': serializer.toJson<String>(formulaVersion),
       'sourceNote': serializer.toJson<String>(sourceNote),
       'isPortionOnlyMode': serializer.toJson<bool>(isPortionOnlyMode),
+      'targetSource': serializer.toJson<String>(targetSource),
+      'effectiveDateKey': serializer.toJson<String?>(effectiveDateKey),
+      'scope': serializer.toJson<String>(scope),
+      'carbsAutoFromRemainder': serializer.toJson<bool>(carbsAutoFromRemainder),
+      'fatAutoFromRemainder': serializer.toJson<bool>(fatAutoFromRemainder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1181,6 +1302,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
           String? formulaVersion,
           String? sourceNote,
           bool? isPortionOnlyMode,
+          String? targetSource,
+          Value<String?> effectiveDateKey = const Value.absent(),
+          String? scope,
+          bool? carbsAutoFromRemainder,
+          bool? fatAutoFromRemainder,
           DateTime? createdAt}) =>
       NutritionTarget(
         id: id ?? this.id,
@@ -1196,6 +1322,14 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
         formulaVersion: formulaVersion ?? this.formulaVersion,
         sourceNote: sourceNote ?? this.sourceNote,
         isPortionOnlyMode: isPortionOnlyMode ?? this.isPortionOnlyMode,
+        targetSource: targetSource ?? this.targetSource,
+        effectiveDateKey: effectiveDateKey.present
+            ? effectiveDateKey.value
+            : this.effectiveDateKey,
+        scope: scope ?? this.scope,
+        carbsAutoFromRemainder:
+            carbsAutoFromRemainder ?? this.carbsAutoFromRemainder,
+        fatAutoFromRemainder: fatAutoFromRemainder ?? this.fatAutoFromRemainder,
         createdAt: createdAt ?? this.createdAt,
       );
   NutritionTarget copyWithCompanion(NutritionTargetsCompanion data) {
@@ -1220,6 +1354,19 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
       isPortionOnlyMode: data.isPortionOnlyMode.present
           ? data.isPortionOnlyMode.value
           : this.isPortionOnlyMode,
+      targetSource: data.targetSource.present
+          ? data.targetSource.value
+          : this.targetSource,
+      effectiveDateKey: data.effectiveDateKey.present
+          ? data.effectiveDateKey.value
+          : this.effectiveDateKey,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      carbsAutoFromRemainder: data.carbsAutoFromRemainder.present
+          ? data.carbsAutoFromRemainder.value
+          : this.carbsAutoFromRemainder,
+      fatAutoFromRemainder: data.fatAutoFromRemainder.present
+          ? data.fatAutoFromRemainder.value
+          : this.fatAutoFromRemainder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1240,6 +1387,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
           ..write('formulaVersion: $formulaVersion, ')
           ..write('sourceNote: $sourceNote, ')
           ..write('isPortionOnlyMode: $isPortionOnlyMode, ')
+          ..write('targetSource: $targetSource, ')
+          ..write('effectiveDateKey: $effectiveDateKey, ')
+          ..write('scope: $scope, ')
+          ..write('carbsAutoFromRemainder: $carbsAutoFromRemainder, ')
+          ..write('fatAutoFromRemainder: $fatAutoFromRemainder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1260,6 +1412,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
       formulaVersion,
       sourceNote,
       isPortionOnlyMode,
+      targetSource,
+      effectiveDateKey,
+      scope,
+      carbsAutoFromRemainder,
+      fatAutoFromRemainder,
       createdAt);
   @override
   bool operator ==(Object other) =>
@@ -1278,6 +1435,11 @@ class NutritionTarget extends DataClass implements Insertable<NutritionTarget> {
           other.formulaVersion == this.formulaVersion &&
           other.sourceNote == this.sourceNote &&
           other.isPortionOnlyMode == this.isPortionOnlyMode &&
+          other.targetSource == this.targetSource &&
+          other.effectiveDateKey == this.effectiveDateKey &&
+          other.scope == this.scope &&
+          other.carbsAutoFromRemainder == this.carbsAutoFromRemainder &&
+          other.fatAutoFromRemainder == this.fatAutoFromRemainder &&
           other.createdAt == this.createdAt);
 }
 
@@ -1295,6 +1457,11 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
   final Value<String> formulaVersion;
   final Value<String> sourceNote;
   final Value<bool> isPortionOnlyMode;
+  final Value<String> targetSource;
+  final Value<String?> effectiveDateKey;
+  final Value<String> scope;
+  final Value<bool> carbsAutoFromRemainder;
+  final Value<bool> fatAutoFromRemainder;
   final Value<DateTime> createdAt;
   const NutritionTargetsCompanion({
     this.id = const Value.absent(),
@@ -1310,6 +1477,11 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
     this.formulaVersion = const Value.absent(),
     this.sourceNote = const Value.absent(),
     this.isPortionOnlyMode = const Value.absent(),
+    this.targetSource = const Value.absent(),
+    this.effectiveDateKey = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.carbsAutoFromRemainder = const Value.absent(),
+    this.fatAutoFromRemainder = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   NutritionTargetsCompanion.insert({
@@ -1326,6 +1498,11 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
     required String formulaVersion,
     required String sourceNote,
     this.isPortionOnlyMode = const Value.absent(),
+    this.targetSource = const Value.absent(),
+    this.effectiveDateKey = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.carbsAutoFromRemainder = const Value.absent(),
+    this.fatAutoFromRemainder = const Value.absent(),
     this.createdAt = const Value.absent(),
   })  : profileId = Value(profileId),
         hydrationMl = Value(hydrationMl),
@@ -1345,6 +1522,11 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
     Expression<String>? formulaVersion,
     Expression<String>? sourceNote,
     Expression<bool>? isPortionOnlyMode,
+    Expression<String>? targetSource,
+    Expression<String>? effectiveDateKey,
+    Expression<String>? scope,
+    Expression<bool>? carbsAutoFromRemainder,
+    Expression<bool>? fatAutoFromRemainder,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1361,6 +1543,13 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
       if (formulaVersion != null) 'formula_version': formulaVersion,
       if (sourceNote != null) 'source_note': sourceNote,
       if (isPortionOnlyMode != null) 'is_portion_only_mode': isPortionOnlyMode,
+      if (targetSource != null) 'target_source': targetSource,
+      if (effectiveDateKey != null) 'effective_date_key': effectiveDateKey,
+      if (scope != null) 'scope': scope,
+      if (carbsAutoFromRemainder != null)
+        'carbs_auto_from_remainder': carbsAutoFromRemainder,
+      if (fatAutoFromRemainder != null)
+        'fat_auto_from_remainder': fatAutoFromRemainder,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1379,6 +1568,11 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
       Value<String>? formulaVersion,
       Value<String>? sourceNote,
       Value<bool>? isPortionOnlyMode,
+      Value<String>? targetSource,
+      Value<String?>? effectiveDateKey,
+      Value<String>? scope,
+      Value<bool>? carbsAutoFromRemainder,
+      Value<bool>? fatAutoFromRemainder,
       Value<DateTime>? createdAt}) {
     return NutritionTargetsCompanion(
       id: id ?? this.id,
@@ -1394,6 +1588,12 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
       formulaVersion: formulaVersion ?? this.formulaVersion,
       sourceNote: sourceNote ?? this.sourceNote,
       isPortionOnlyMode: isPortionOnlyMode ?? this.isPortionOnlyMode,
+      targetSource: targetSource ?? this.targetSource,
+      effectiveDateKey: effectiveDateKey ?? this.effectiveDateKey,
+      scope: scope ?? this.scope,
+      carbsAutoFromRemainder:
+          carbsAutoFromRemainder ?? this.carbsAutoFromRemainder,
+      fatAutoFromRemainder: fatAutoFromRemainder ?? this.fatAutoFromRemainder,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1440,6 +1640,23 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
     if (isPortionOnlyMode.present) {
       map['is_portion_only_mode'] = Variable<bool>(isPortionOnlyMode.value);
     }
+    if (targetSource.present) {
+      map['target_source'] = Variable<String>(targetSource.value);
+    }
+    if (effectiveDateKey.present) {
+      map['effective_date_key'] = Variable<String>(effectiveDateKey.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (carbsAutoFromRemainder.present) {
+      map['carbs_auto_from_remainder'] =
+          Variable<bool>(carbsAutoFromRemainder.value);
+    }
+    if (fatAutoFromRemainder.present) {
+      map['fat_auto_from_remainder'] =
+          Variable<bool>(fatAutoFromRemainder.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1462,6 +1679,11 @@ class NutritionTargetsCompanion extends UpdateCompanion<NutritionTarget> {
           ..write('formulaVersion: $formulaVersion, ')
           ..write('sourceNote: $sourceNote, ')
           ..write('isPortionOnlyMode: $isPortionOnlyMode, ')
+          ..write('targetSource: $targetSource, ')
+          ..write('effectiveDateKey: $effectiveDateKey, ')
+          ..write('scope: $scope, ')
+          ..write('carbsAutoFromRemainder: $carbsAutoFromRemainder, ')
+          ..write('fatAutoFromRemainder: $fatAutoFromRemainder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -10581,6 +10803,513 @@ class RecommendationLogsCompanion extends UpdateCompanion<RecommendationLog> {
   }
 }
 
+class $InAppNotificationsTable extends InAppNotifications
+    with TableInfo<$InAppNotificationsTable, InAppNotification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InAppNotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _notificationIdMeta =
+      const VerificationMeta('notificationId');
+  @override
+  late final GeneratedColumn<int> notificationId = GeneratedColumn<int>(
+      'notification_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+  static const VerificationMeta _routineIdMeta =
+      const VerificationMeta('routineId');
+  @override
+  late final GeneratedColumn<int> routineId = GeneratedColumn<int>(
+      'routine_id', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _dateKeyMeta =
+      const VerificationMeta('dateKey');
+  @override
+  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
+      'date_key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+      'title', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+      'body', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _scheduledAtMeta =
+      const VerificationMeta('scheduledAt');
+  @override
+  late final GeneratedColumn<DateTime> scheduledAt = GeneratedColumn<DateTime>(
+      'scheduled_at', aliasedName, false,
+      type: DriftSqlType.dateTime, requiredDuringInsert: true);
+  static const VerificationMeta _isCanceledMeta =
+      const VerificationMeta('isCanceled');
+  @override
+  late final GeneratedColumn<bool> isCanceled = GeneratedColumn<bool>(
+      'is_canceled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_canceled" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
+  @override
+  late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
+      'is_read', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_read" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        notificationId,
+        routineId,
+        dateKey,
+        title,
+        body,
+        scheduledAt,
+        isCanceled,
+        isRead,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'in_app_notifications';
+  @override
+  VerificationContext validateIntegrity(Insertable<InAppNotification> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('notification_id')) {
+      context.handle(
+          _notificationIdMeta,
+          notificationId.isAcceptableOrUnknown(
+              data['notification_id']!, _notificationIdMeta));
+    } else if (isInserting) {
+      context.missing(_notificationIdMeta);
+    }
+    if (data.containsKey('routine_id')) {
+      context.handle(_routineIdMeta,
+          routineId.isAcceptableOrUnknown(data['routine_id']!, _routineIdMeta));
+    }
+    if (data.containsKey('date_key')) {
+      context.handle(_dateKeyMeta,
+          dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta));
+    } else if (isInserting) {
+      context.missing(_dateKeyMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+          _bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('scheduled_at')) {
+      context.handle(
+          _scheduledAtMeta,
+          scheduledAt.isAcceptableOrUnknown(
+              data['scheduled_at']!, _scheduledAtMeta));
+    } else if (isInserting) {
+      context.missing(_scheduledAtMeta);
+    }
+    if (data.containsKey('is_canceled')) {
+      context.handle(
+          _isCanceledMeta,
+          isCanceled.isAcceptableOrUnknown(
+              data['is_canceled']!, _isCanceledMeta));
+    }
+    if (data.containsKey('is_read')) {
+      context.handle(_isReadMeta,
+          isRead.isAcceptableOrUnknown(data['is_read']!, _isReadMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InAppNotification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InAppNotification(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      notificationId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}notification_id'])!,
+      routineId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}routine_id']),
+      dateKey: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}date_key'])!,
+      title: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      body: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      scheduledAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}scheduled_at'])!,
+      isCanceled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_canceled'])!,
+      isRead: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_read'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $InAppNotificationsTable createAlias(String alias) {
+    return $InAppNotificationsTable(attachedDatabase, alias);
+  }
+}
+
+class InAppNotification extends DataClass
+    implements Insertable<InAppNotification> {
+  final int id;
+  final int notificationId;
+  final int? routineId;
+  final String dateKey;
+  final String title;
+  final String body;
+  final DateTime scheduledAt;
+  final bool isCanceled;
+  final bool isRead;
+  final DateTime createdAt;
+  const InAppNotification(
+      {required this.id,
+      required this.notificationId,
+      this.routineId,
+      required this.dateKey,
+      required this.title,
+      required this.body,
+      required this.scheduledAt,
+      required this.isCanceled,
+      required this.isRead,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['notification_id'] = Variable<int>(notificationId);
+    if (!nullToAbsent || routineId != null) {
+      map['routine_id'] = Variable<int>(routineId);
+    }
+    map['date_key'] = Variable<String>(dateKey);
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['scheduled_at'] = Variable<DateTime>(scheduledAt);
+    map['is_canceled'] = Variable<bool>(isCanceled);
+    map['is_read'] = Variable<bool>(isRead);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  InAppNotificationsCompanion toCompanion(bool nullToAbsent) {
+    return InAppNotificationsCompanion(
+      id: Value(id),
+      notificationId: Value(notificationId),
+      routineId: routineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routineId),
+      dateKey: Value(dateKey),
+      title: Value(title),
+      body: Value(body),
+      scheduledAt: Value(scheduledAt),
+      isCanceled: Value(isCanceled),
+      isRead: Value(isRead),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory InAppNotification.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InAppNotification(
+      id: serializer.fromJson<int>(json['id']),
+      notificationId: serializer.fromJson<int>(json['notificationId']),
+      routineId: serializer.fromJson<int?>(json['routineId']),
+      dateKey: serializer.fromJson<String>(json['dateKey']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      scheduledAt: serializer.fromJson<DateTime>(json['scheduledAt']),
+      isCanceled: serializer.fromJson<bool>(json['isCanceled']),
+      isRead: serializer.fromJson<bool>(json['isRead']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'notificationId': serializer.toJson<int>(notificationId),
+      'routineId': serializer.toJson<int?>(routineId),
+      'dateKey': serializer.toJson<String>(dateKey),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'scheduledAt': serializer.toJson<DateTime>(scheduledAt),
+      'isCanceled': serializer.toJson<bool>(isCanceled),
+      'isRead': serializer.toJson<bool>(isRead),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  InAppNotification copyWith(
+          {int? id,
+          int? notificationId,
+          Value<int?> routineId = const Value.absent(),
+          String? dateKey,
+          String? title,
+          String? body,
+          DateTime? scheduledAt,
+          bool? isCanceled,
+          bool? isRead,
+          DateTime? createdAt}) =>
+      InAppNotification(
+        id: id ?? this.id,
+        notificationId: notificationId ?? this.notificationId,
+        routineId: routineId.present ? routineId.value : this.routineId,
+        dateKey: dateKey ?? this.dateKey,
+        title: title ?? this.title,
+        body: body ?? this.body,
+        scheduledAt: scheduledAt ?? this.scheduledAt,
+        isCanceled: isCanceled ?? this.isCanceled,
+        isRead: isRead ?? this.isRead,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  InAppNotification copyWithCompanion(InAppNotificationsCompanion data) {
+    return InAppNotification(
+      id: data.id.present ? data.id.value : this.id,
+      notificationId: data.notificationId.present
+          ? data.notificationId.value
+          : this.notificationId,
+      routineId: data.routineId.present ? data.routineId.value : this.routineId,
+      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      scheduledAt:
+          data.scheduledAt.present ? data.scheduledAt.value : this.scheduledAt,
+      isCanceled:
+          data.isCanceled.present ? data.isCanceled.value : this.isCanceled,
+      isRead: data.isRead.present ? data.isRead.value : this.isRead,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InAppNotification(')
+          ..write('id: $id, ')
+          ..write('notificationId: $notificationId, ')
+          ..write('routineId: $routineId, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('isCanceled: $isCanceled, ')
+          ..write('isRead: $isRead, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, notificationId, routineId, dateKey, title,
+      body, scheduledAt, isCanceled, isRead, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InAppNotification &&
+          other.id == this.id &&
+          other.notificationId == this.notificationId &&
+          other.routineId == this.routineId &&
+          other.dateKey == this.dateKey &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.scheduledAt == this.scheduledAt &&
+          other.isCanceled == this.isCanceled &&
+          other.isRead == this.isRead &&
+          other.createdAt == this.createdAt);
+}
+
+class InAppNotificationsCompanion extends UpdateCompanion<InAppNotification> {
+  final Value<int> id;
+  final Value<int> notificationId;
+  final Value<int?> routineId;
+  final Value<String> dateKey;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<DateTime> scheduledAt;
+  final Value<bool> isCanceled;
+  final Value<bool> isRead;
+  final Value<DateTime> createdAt;
+  const InAppNotificationsCompanion({
+    this.id = const Value.absent(),
+    this.notificationId = const Value.absent(),
+    this.routineId = const Value.absent(),
+    this.dateKey = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.scheduledAt = const Value.absent(),
+    this.isCanceled = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  InAppNotificationsCompanion.insert({
+    this.id = const Value.absent(),
+    required int notificationId,
+    this.routineId = const Value.absent(),
+    required String dateKey,
+    required String title,
+    required String body,
+    required DateTime scheduledAt,
+    this.isCanceled = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  })  : notificationId = Value(notificationId),
+        dateKey = Value(dateKey),
+        title = Value(title),
+        body = Value(body),
+        scheduledAt = Value(scheduledAt);
+  static Insertable<InAppNotification> custom({
+    Expression<int>? id,
+    Expression<int>? notificationId,
+    Expression<int>? routineId,
+    Expression<String>? dateKey,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<DateTime>? scheduledAt,
+    Expression<bool>? isCanceled,
+    Expression<bool>? isRead,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (notificationId != null) 'notification_id': notificationId,
+      if (routineId != null) 'routine_id': routineId,
+      if (dateKey != null) 'date_key': dateKey,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (scheduledAt != null) 'scheduled_at': scheduledAt,
+      if (isCanceled != null) 'is_canceled': isCanceled,
+      if (isRead != null) 'is_read': isRead,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  InAppNotificationsCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? notificationId,
+      Value<int?>? routineId,
+      Value<String>? dateKey,
+      Value<String>? title,
+      Value<String>? body,
+      Value<DateTime>? scheduledAt,
+      Value<bool>? isCanceled,
+      Value<bool>? isRead,
+      Value<DateTime>? createdAt}) {
+    return InAppNotificationsCompanion(
+      id: id ?? this.id,
+      notificationId: notificationId ?? this.notificationId,
+      routineId: routineId ?? this.routineId,
+      dateKey: dateKey ?? this.dateKey,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
+      isCanceled: isCanceled ?? this.isCanceled,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (notificationId.present) {
+      map['notification_id'] = Variable<int>(notificationId.value);
+    }
+    if (routineId.present) {
+      map['routine_id'] = Variable<int>(routineId.value);
+    }
+    if (dateKey.present) {
+      map['date_key'] = Variable<String>(dateKey.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (scheduledAt.present) {
+      map['scheduled_at'] = Variable<DateTime>(scheduledAt.value);
+    }
+    if (isCanceled.present) {
+      map['is_canceled'] = Variable<bool>(isCanceled.value);
+    }
+    if (isRead.present) {
+      map['is_read'] = Variable<bool>(isRead.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InAppNotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('notificationId: $notificationId, ')
+          ..write('routineId: $routineId, ')
+          ..write('dateKey: $dateKey, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('scheduledAt: $scheduledAt, ')
+          ..write('isCanceled: $isCanceled, ')
+          ..write('isRead: $isRead, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ConsentRecordsTable extends ConsentRecords
     with TableInfo<$ConsentRecordsTable, ConsentRecord> {
   @override
@@ -10919,6 +11648,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $BodyMeasurementsTable(this);
   late final $RecommendationLogsTable recommendationLogs =
       $RecommendationLogsTable(this);
+  late final $InAppNotificationsTable inAppNotifications =
+      $InAppNotificationsTable(this);
   late final $ConsentRecordsTable consentRecords = $ConsentRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -10943,6 +11674,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         sleepLogs,
         bodyMeasurements,
         recommendationLogs,
+        inAppNotifications,
         consentRecords
       ];
   @override
@@ -11453,6 +12185,11 @@ typedef $$NutritionTargetsTableCreateCompanionBuilder
   required String formulaVersion,
   required String sourceNote,
   Value<bool> isPortionOnlyMode,
+  Value<String> targetSource,
+  Value<String?> effectiveDateKey,
+  Value<String> scope,
+  Value<bool> carbsAutoFromRemainder,
+  Value<bool> fatAutoFromRemainder,
   Value<DateTime> createdAt,
 });
 typedef $$NutritionTargetsTableUpdateCompanionBuilder
@@ -11470,6 +12207,11 @@ typedef $$NutritionTargetsTableUpdateCompanionBuilder
   Value<String> formulaVersion,
   Value<String> sourceNote,
   Value<bool> isPortionOnlyMode,
+  Value<String> targetSource,
+  Value<String?> effectiveDateKey,
+  Value<String> scope,
+  Value<bool> carbsAutoFromRemainder,
+  Value<bool> fatAutoFromRemainder,
   Value<DateTime> createdAt,
 });
 
@@ -11537,6 +12279,24 @@ class $$NutritionTargetsTableFilterComposer
 
   ColumnFilters<bool> get isPortionOnlyMode => $composableBuilder(
       column: $table.isPortionOnlyMode,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get targetSource => $composableBuilder(
+      column: $table.targetSource, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get effectiveDateKey => $composableBuilder(
+      column: $table.effectiveDateKey,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get scope => $composableBuilder(
+      column: $table.scope, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get carbsAutoFromRemainder => $composableBuilder(
+      column: $table.carbsAutoFromRemainder,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get fatAutoFromRemainder => $composableBuilder(
+      column: $table.fatAutoFromRemainder,
       builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
@@ -11610,6 +12370,25 @@ class $$NutritionTargetsTableOrderingComposer
       column: $table.isPortionOnlyMode,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get targetSource => $composableBuilder(
+      column: $table.targetSource,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get effectiveDateKey => $composableBuilder(
+      column: $table.effectiveDateKey,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+      column: $table.scope, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get carbsAutoFromRemainder => $composableBuilder(
+      column: $table.carbsAutoFromRemainder,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get fatAutoFromRemainder => $composableBuilder(
+      column: $table.fatAutoFromRemainder,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -11679,6 +12458,21 @@ class $$NutritionTargetsTableAnnotationComposer
   GeneratedColumn<bool> get isPortionOnlyMode => $composableBuilder(
       column: $table.isPortionOnlyMode, builder: (column) => column);
 
+  GeneratedColumn<String> get targetSource => $composableBuilder(
+      column: $table.targetSource, builder: (column) => column);
+
+  GeneratedColumn<String> get effectiveDateKey => $composableBuilder(
+      column: $table.effectiveDateKey, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<bool> get carbsAutoFromRemainder => $composableBuilder(
+      column: $table.carbsAutoFromRemainder, builder: (column) => column);
+
+  GeneratedColumn<bool> get fatAutoFromRemainder => $composableBuilder(
+      column: $table.fatAutoFromRemainder, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -11740,6 +12534,11 @@ class $$NutritionTargetsTableTableManager extends RootTableManager<
             Value<String> formulaVersion = const Value.absent(),
             Value<String> sourceNote = const Value.absent(),
             Value<bool> isPortionOnlyMode = const Value.absent(),
+            Value<String> targetSource = const Value.absent(),
+            Value<String?> effectiveDateKey = const Value.absent(),
+            Value<String> scope = const Value.absent(),
+            Value<bool> carbsAutoFromRemainder = const Value.absent(),
+            Value<bool> fatAutoFromRemainder = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
               NutritionTargetsCompanion(
@@ -11756,6 +12555,11 @@ class $$NutritionTargetsTableTableManager extends RootTableManager<
             formulaVersion: formulaVersion,
             sourceNote: sourceNote,
             isPortionOnlyMode: isPortionOnlyMode,
+            targetSource: targetSource,
+            effectiveDateKey: effectiveDateKey,
+            scope: scope,
+            carbsAutoFromRemainder: carbsAutoFromRemainder,
+            fatAutoFromRemainder: fatAutoFromRemainder,
             createdAt: createdAt,
           ),
           createCompanionCallback: ({
@@ -11772,6 +12576,11 @@ class $$NutritionTargetsTableTableManager extends RootTableManager<
             required String formulaVersion,
             required String sourceNote,
             Value<bool> isPortionOnlyMode = const Value.absent(),
+            Value<String> targetSource = const Value.absent(),
+            Value<String?> effectiveDateKey = const Value.absent(),
+            Value<String> scope = const Value.absent(),
+            Value<bool> carbsAutoFromRemainder = const Value.absent(),
+            Value<bool> fatAutoFromRemainder = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
           }) =>
               NutritionTargetsCompanion.insert(
@@ -11788,6 +12597,11 @@ class $$NutritionTargetsTableTableManager extends RootTableManager<
             formulaVersion: formulaVersion,
             sourceNote: sourceNote,
             isPortionOnlyMode: isPortionOnlyMode,
+            targetSource: targetSource,
+            effectiveDateKey: effectiveDateKey,
+            scope: scope,
+            carbsAutoFromRemainder: carbsAutoFromRemainder,
+            fatAutoFromRemainder: fatAutoFromRemainder,
             createdAt: createdAt,
           ),
           withReferenceMapper: (p0) => p0
@@ -17475,6 +18289,252 @@ typedef $$RecommendationLogsTableProcessedTableManager = ProcessedTableManager<
     ),
     RecommendationLog,
     PrefetchHooks Function()>;
+typedef $$InAppNotificationsTableCreateCompanionBuilder
+    = InAppNotificationsCompanion Function({
+  Value<int> id,
+  required int notificationId,
+  Value<int?> routineId,
+  required String dateKey,
+  required String title,
+  required String body,
+  required DateTime scheduledAt,
+  Value<bool> isCanceled,
+  Value<bool> isRead,
+  Value<DateTime> createdAt,
+});
+typedef $$InAppNotificationsTableUpdateCompanionBuilder
+    = InAppNotificationsCompanion Function({
+  Value<int> id,
+  Value<int> notificationId,
+  Value<int?> routineId,
+  Value<String> dateKey,
+  Value<String> title,
+  Value<String> body,
+  Value<DateTime> scheduledAt,
+  Value<bool> isCanceled,
+  Value<bool> isRead,
+  Value<DateTime> createdAt,
+});
+
+class $$InAppNotificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $InAppNotificationsTable> {
+  $$InAppNotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get notificationId => $composableBuilder(
+      column: $table.notificationId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get routineId => $composableBuilder(
+      column: $table.routineId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dateKey => $composableBuilder(
+      column: $table.dateKey, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get scheduledAt => $composableBuilder(
+      column: $table.scheduledAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isCanceled => $composableBuilder(
+      column: $table.isCanceled, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isRead => $composableBuilder(
+      column: $table.isRead, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$InAppNotificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $InAppNotificationsTable> {
+  $$InAppNotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get notificationId => $composableBuilder(
+      column: $table.notificationId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get routineId => $composableBuilder(
+      column: $table.routineId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dateKey => $composableBuilder(
+      column: $table.dateKey, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title => $composableBuilder(
+      column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get scheduledAt => $composableBuilder(
+      column: $table.scheduledAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isCanceled => $composableBuilder(
+      column: $table.isCanceled, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isRead => $composableBuilder(
+      column: $table.isRead, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$InAppNotificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InAppNotificationsTable> {
+  $$InAppNotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get notificationId => $composableBuilder(
+      column: $table.notificationId, builder: (column) => column);
+
+  GeneratedColumn<int> get routineId =>
+      $composableBuilder(column: $table.routineId, builder: (column) => column);
+
+  GeneratedColumn<String> get dateKey =>
+      $composableBuilder(column: $table.dateKey, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get scheduledAt => $composableBuilder(
+      column: $table.scheduledAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCanceled => $composableBuilder(
+      column: $table.isCanceled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRead =>
+      $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$InAppNotificationsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $InAppNotificationsTable,
+    InAppNotification,
+    $$InAppNotificationsTableFilterComposer,
+    $$InAppNotificationsTableOrderingComposer,
+    $$InAppNotificationsTableAnnotationComposer,
+    $$InAppNotificationsTableCreateCompanionBuilder,
+    $$InAppNotificationsTableUpdateCompanionBuilder,
+    (
+      InAppNotification,
+      BaseReferences<_$AppDatabase, $InAppNotificationsTable, InAppNotification>
+    ),
+    InAppNotification,
+    PrefetchHooks Function()> {
+  $$InAppNotificationsTableTableManager(
+      _$AppDatabase db, $InAppNotificationsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InAppNotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InAppNotificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InAppNotificationsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> notificationId = const Value.absent(),
+            Value<int?> routineId = const Value.absent(),
+            Value<String> dateKey = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> body = const Value.absent(),
+            Value<DateTime> scheduledAt = const Value.absent(),
+            Value<bool> isCanceled = const Value.absent(),
+            Value<bool> isRead = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+          }) =>
+              InAppNotificationsCompanion(
+            id: id,
+            notificationId: notificationId,
+            routineId: routineId,
+            dateKey: dateKey,
+            title: title,
+            body: body,
+            scheduledAt: scheduledAt,
+            isCanceled: isCanceled,
+            isRead: isRead,
+            createdAt: createdAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int notificationId,
+            Value<int?> routineId = const Value.absent(),
+            required String dateKey,
+            required String title,
+            required String body,
+            required DateTime scheduledAt,
+            Value<bool> isCanceled = const Value.absent(),
+            Value<bool> isRead = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+          }) =>
+              InAppNotificationsCompanion.insert(
+            id: id,
+            notificationId: notificationId,
+            routineId: routineId,
+            dateKey: dateKey,
+            title: title,
+            body: body,
+            scheduledAt: scheduledAt,
+            isCanceled: isCanceled,
+            isRead: isRead,
+            createdAt: createdAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$InAppNotificationsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $InAppNotificationsTable,
+    InAppNotification,
+    $$InAppNotificationsTableFilterComposer,
+    $$InAppNotificationsTableOrderingComposer,
+    $$InAppNotificationsTableAnnotationComposer,
+    $$InAppNotificationsTableCreateCompanionBuilder,
+    $$InAppNotificationsTableUpdateCompanionBuilder,
+    (
+      InAppNotification,
+      BaseReferences<_$AppDatabase, $InAppNotificationsTable, InAppNotification>
+    ),
+    InAppNotification,
+    PrefetchHooks Function()>;
 typedef $$ConsentRecordsTableCreateCompanionBuilder = ConsentRecordsCompanion
     Function({
   Value<int> id,
@@ -17683,6 +18743,8 @@ class $AppDatabaseManager {
       $$BodyMeasurementsTableTableManager(_db, _db.bodyMeasurements);
   $$RecommendationLogsTableTableManager get recommendationLogs =>
       $$RecommendationLogsTableTableManager(_db, _db.recommendationLogs);
+  $$InAppNotificationsTableTableManager get inAppNotifications =>
+      $$InAppNotificationsTableTableManager(_db, _db.inAppNotifications);
   $$ConsentRecordsTableTableManager get consentRecords =>
       $$ConsentRecordsTableTableManager(_db, _db.consentRecords);
 }

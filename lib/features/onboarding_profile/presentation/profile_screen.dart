@@ -156,6 +156,46 @@ class ProfileScreen extends ConsumerWidget {
                         const SizedBox(height: 4),
                         Text(
                             'Target Hidrasi: ${IdFormatters.integer(target.hydrationMl)} ml/hari'),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            StatusPill(
+                              label: target.targetSource == 'user_entered'
+                                  ? 'Target sendiri (${target.scope == 'today_only' ? 'hari ini' : 'berkelanjutan'})'
+                                  : 'Otomatis',
+                              backgroundColor:
+                                  target.targetSource == 'user_entered'
+                                      ? AppTokens.dataHueTint
+                                      : AppTokens.raised,
+                              textColor: target.targetSource == 'user_entered'
+                                  ? AppTokens.dataHue
+                                  : AppTokens.textPrimary,
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  _showCustomTargetDialog(context, ref),
+                              child: const Text('Atur target sendiri'),
+                            ),
+                            if (target.targetSource == 'user_entered')
+                              TextButton(
+                                onPressed: () async {
+                                  await ref
+                                      .read(profileRepositoryProvider)
+                                      .revertToAutoTarget();
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text(
+                                              'Kembali ke target otomatis.')),
+                                    );
+                                  }
+                                },
+                                child: const Text('Kembali ke otomatis'),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -219,6 +259,147 @@ class ProfileScreen extends ConsumerWidget {
       'reduceFat' => 'Ingin mengurangi lemak tubuh',
       _ => 'Dilewati (default pemeliharaan)',
     };
+  }
+
+  void _showCustomTargetDialog(BuildContext context, WidgetRef ref) {
+    final kcalCtrl = TextEditingController();
+    final protCtrl = TextEditingController();
+    final carbCtrl = TextEditingController();
+    final fatCtrl = TextEditingController();
+    String scope = 'ongoing';
+    String? errorOrWarning;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => AlertDialog(
+          title: const Text('Target kalori & protein sendiri'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Berfungsi tanpa berat/tinggi. Jika karbo/lemak dikosongkan, akan dihitung dari sisa energi (4/4/9).',
+                  style: TextStyle(
+                      fontSize: AppTokens.fsSmall,
+                      color: AppTokens.textSecondary),
+                ),
+                const SizedBox(height: 12),
+                LabeledField(
+                  label: 'Kalori target (kkal/hari) *',
+                  child: TextField(
+                    controller: kcalCtrl,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                LabeledField(
+                  label: 'Protein target (g/hari) *',
+                  child: TextField(
+                    controller: protCtrl,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: LabeledField(
+                        label: 'Karbo (g, opsional)',
+                        child: TextField(
+                          controller: carbCtrl,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: LabeledField(
+                        label: 'Lemak (g, opsional)',
+                        child: TextField(
+                          controller: fatCtrl,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                LabeledField(
+                  label: 'Berlaku untuk',
+                  child: DropdownButtonFormField<String>(
+                    value: scope,
+                    items: const [
+                      DropdownMenuItem(
+                          value: 'ongoing', child: Text('Berlaku seterusnya')),
+                      DropdownMenuItem(
+                          value: 'today_only', child: Text('Hari ini saja')),
+                    ],
+                    onChanged: (v) =>
+                        setModalState(() => scope = v ?? 'ongoing'),
+                  ),
+                ),
+                if (errorOrWarning != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    errorOrWarning!,
+                    style: const TextStyle(
+                      fontSize: AppTokens.fsSmall,
+                      color: AppTokens.warning,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Batal')),
+            FilledButton(
+              onPressed: () async {
+                final k = int.tryParse(kcalCtrl.text.trim());
+                final p = int.tryParse(protCtrl.text.trim());
+                final c = carbCtrl.text.trim().isEmpty
+                    ? null
+                    : int.tryParse(carbCtrl.text.trim());
+                final f = fatCtrl.text.trim().isEmpty
+                    ? null
+                    : int.tryParse(fatCtrl.text.trim());
+                if (k == null || p == null) {
+                  setModalState(() => errorOrWarning =
+                      'Kalori dan protein wajib berupa angka bulat.');
+                  return;
+                }
+                final res =
+                    await ref.read(profileRepositoryProvider).saveCustomTarget(
+                          targetKcal: k,
+                          proteinG: p,
+                          carbsG: c,
+                          fatG: f,
+                          scope: scope,
+                          dateKey: IdFormatters.dateKey(DateTime.now()),
+                        );
+                if (!res.isValid) {
+                  setModalState(() => errorOrWarning = res.errorMessage);
+                  return;
+                }
+                if (ctx.mounted) {
+                  Navigator.pop(ctx);
+                  if (res.warnings.isNotEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(res.warnings.join(' '))),
+                    );
+                  }
+                }
+              },
+              child: const Text('Simpan target'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _showEditDialog(BuildContext context, WidgetRef ref, dynamic profile) {

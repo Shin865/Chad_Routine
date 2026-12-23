@@ -223,6 +223,22 @@ void main() {
         image_accessibility_desc TEXT NOT NULL,
         has_full_media INTEGER NOT NULL DEFAULT 1
       );
+      CREATE TABLE nutrition_targets (
+        id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+        profile_id INTEGER NOT NULL,
+        target_kcal INTEGER NULL,
+        protein_g INTEGER NULL,
+        carbs_g INTEGER NULL,
+        fat_g INTEGER NULL,
+        fiber_g INTEGER NULL,
+        hydration_ml INTEGER NOT NULL,
+        bmr_kcal INTEGER NULL,
+        tdee_kcal INTEGER NULL,
+        formula_version TEXT NOT NULL,
+        source_note TEXT NOT NULL,
+        is_portion_only_mode INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL DEFAULT 0
+      );
       CREATE TABLE daily_routines (
         id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
         date_key TEXT NOT NULL,
@@ -284,6 +300,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
         find.text('Apa yang masih harus dilakukan hari ini?'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -450));
+    await tester.pumpAndSettle();
     expect(find.text('Garis hari'), findsOneWidget);
 
     await tester.pumpWidget(
