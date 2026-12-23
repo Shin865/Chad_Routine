@@ -298,8 +298,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-        find.text('Apa yang masih harus dilakukan hari ini?'), findsOneWidget);
+    expect(find.text('Hari ini'), findsOneWidget);
     await tester.drag(find.byType(ListView).first, const Offset(0, -450));
     await tester.pumpAndSettle();
     expect(find.text('Garis hari'), findsOneWidget);
@@ -323,6 +322,11 @@ void main() {
     await tester.ensureVisible(find.text('Gerakan (10 Otot)'));
     await tester.tap(find.text('Gerakan (10 Otot)'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Dumbbell Overhead Press'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Dumbbell Overhead Press'), findsOneWidget);
 
     await db.close();

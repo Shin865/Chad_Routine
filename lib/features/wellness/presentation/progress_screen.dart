@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_visuals.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../onboarding_profile/data/profile_repository.dart';
 import '../../routine/data/routine_repository.dart';
@@ -33,7 +34,7 @@ class ProgressScreen extends ConsumerWidget {
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Progres, Hidrasi & Tidur'),
+          title: const Text('Progres'),
           bottom: const TabBar(
             isScrollable: true,
             tabs: [
@@ -92,32 +93,43 @@ class ProgressScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hidrasi Hari Ini: ${IdFormatters.integer(total)} / ${IdFormatters.integer(safeTarget)} ml',
+                      'Hidrasi ${IdFormatters.integer(total)} / ${IdFormatters.integer(safeTarget)} ml',
                       style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 16),
+                          fontWeight: FontWeight.w600, fontSize: 16),
                     ),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: ratio,
-                      minHeight: 10,
-                      borderRadius: BorderRadius.circular(8),
+                    const SizedBox(height: 10),
+                    HydrationGlassesRow(
+                      currentMl: total,
+                      targetMl: safeTarget,
+                    ),
+                    const SizedBox(height: 10),
+                    AppProgressBar(
+                      label: 'Target harian',
+                      valueLabel: '${(ratio * 100).round()}%',
+                      ratio: ratio,
                     ),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        FilledButton.tonal(
+                        OutlinedButton(
+                          onPressed: () => ref
+                              .read(wellnessRepositoryProvider)
+                              .addHydration(todayKey, 150),
+                          child: const Text('+150 ml'),
+                        ),
+                        OutlinedButton(
                           onPressed: () => ref
                               .read(wellnessRepositoryProvider)
                               .addHydration(todayKey, 250),
-                          child: const Text('+1 Gelas (250 ml)'),
+                          child: const Text('+250 ml'),
                         ),
-                        FilledButton.tonal(
+                        OutlinedButton(
                           onPressed: () => ref
                               .read(wellnessRepositoryProvider)
-                              .addHydration(todayKey, 600),
-                          child: const Text('+1 Botol (600 ml)'),
+                              .addHydration(todayKey, 500),
+                          child: const Text('+500 ml'),
                         ),
                       ],
                     ),
@@ -179,16 +191,33 @@ class ProgressScreen extends ConsumerWidget {
               )
             else
               ...logs.map((s) {
-                final hrs = (s.durationMinutes / 60).toStringAsFixed(1);
-                return Card(
+                return Container(
                   margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading:
-                        const Icon(Icons.bedtime, color: AppTokens.primary),
-                    title: Text('${s.dateKey} • $hrs jam'),
-                    subtitle: Text(
-                      'Kualitas: ${s.qualityScore}/5 (${IdFormatters.time(s.bedTime)} - ${IdFormatters.time(s.wakeTime)})',
-                    ),
+                  padding: const EdgeInsets.all(AppTokens.spaceMd),
+                  decoration: BoxDecoration(
+                    color: AppTokens.surface,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                    border: Border.all(color: AppTokens.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.dateKey,
+                        style: const TextStyle(
+                          fontSize: AppTokens.fsSmall,
+                          fontWeight: FontWeight.w600,
+                          color: AppTokens.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      SleepTimelineBar(
+                        bedTime: IdFormatters.time(s.bedTime),
+                        wakeTime: IdFormatters.time(s.wakeTime),
+                        durationMinutes: s.durationMinutes,
+                        quality: s.qualityScore,
+                      ),
+                    ],
                   ),
                 );
               }),

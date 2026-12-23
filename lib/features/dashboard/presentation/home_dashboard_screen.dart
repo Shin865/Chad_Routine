@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_visuals.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../nutrition/data/food_repository.dart';
 import '../../nutrition/data/meal_planner_repository.dart';
@@ -89,8 +91,8 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Daftar notifikasi terjadwal',
-            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Notifikasi',
+            icon: const Icon(AppIcons.bell),
             onPressed: () => _showNotificationsSheet(context),
           ),
         ],
@@ -174,9 +176,9 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           return ListView(
             padding: const EdgeInsets.all(AppTokens.spaceLg),
             children: [
-              // H1 Pertanyaan layar + Temuan + Aksi 1-tap
+              // H1 ringkas (kata benda) + satu baris temuan + aksi 1-tap
               const Text(
-                'Apa yang masih harus dilakukan hari ini?',
+                'Hari ini',
                 style: TextStyle(
                   fontSize: AppTokens.fsTitle,
                   fontWeight: FontWeight.w600,
@@ -353,24 +355,24 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                     Row(
                       children: [
                         _shortcutItem(
-                            Icons.checklist_outlined,
+                            AppIcons.routine,
                             'Rutinitas',
                             () => _showWorkdayModeSheet(
                                 context, profile.workdayMode)),
-                        _shortcutItem(Icons.water_drop_outlined, 'Hidrasi',
+                        _shortcutItem(AppIcons.hydration, 'Hidrasi',
                             () => _showQuickHydrationSheet(context, dateKey)),
-                        _shortcutItem(Icons.bedtime_outlined, 'Tidur',
+                        _shortcutItem(AppIcons.sleep, 'Tidur',
                             () => context.go('/progress')),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        _shortcutItem(Icons.show_chart_outlined, 'Progres',
+                        _shortcutItem(AppIcons.progress, 'Progres',
                             () => context.go('/progress')),
-                        _shortcutItem(Icons.fitness_center_outlined, 'Latihan',
+                        _shortcutItem(AppIcons.workout, 'Latihan',
                             () => context.go('/workout')),
-                        _shortcutItem(Icons.restaurant_menu_outlined, 'Rencana',
+                        _shortcutItem(AppIcons.mealPlan, 'Rencana',
                             () => context.push('/meal-planner')),
                       ],
                     ),
@@ -398,38 +400,88 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
                         color: AppTokens.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    if (!calorieHidden) ...[
-                      _progressBarRow(
-                        label: 'Kalori',
-                        rightLabel: targetKcal != null
-                            ? '${IdFormatters.integer(summary.totalKcal)} / ${IdFormatters.integer(targetKcal)} kkal'
-                            : '${IdFormatters.integer(summary.totalKcal)} kkal',
-                        ratio: mainProgressRatio,
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    _progressBarRow(
-                      label: 'Protein',
-                      rightLabel: targetProt != null
-                          ? '${summary.proteinG} / $targetProt g'
-                          : '${summary.proteinG} g',
-                      ratio: (targetProt != null && targetProt > 0)
-                          ? (summary.proteinG / targetProt).clamp(0.0, 1.0)
-                          : 0.0,
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        AppRing(
+                          size: 92,
+                          strokeWidth: 5,
+                          centerValue:
+                              '${completedRoutines.length}/${routines.length}',
+                          centerLabel: 'selesai',
+                          semanticLabel:
+                              'Rutinitas selesai ${completedRoutines.length} dari ${routines.length}. Kalori ${(mainProgressRatio * 100).round()} persen.',
+                          segments: [
+                            RingSegment(
+                              label: 'Kalori',
+                              ratio: mainProgressRatio,
+                              color: AppTokens.dataHue,
+                            ),
+                            RingSegment(
+                              label: 'Protein',
+                              ratio: (targetProt != null && targetProt > 0)
+                                  ? (summary.proteinG / targetProt)
+                                      .clamp(0.0, 1.0)
+                                  : 0.0,
+                              color: AppTokens.textPrimary,
+                            ),
+                            RingSegment(
+                              label: 'Air',
+                              ratio: hydrationTarget > 0
+                                  ? (hydrationMl / hydrationTarget)
+                                      .clamp(0.0, 1.0)
+                                  : 0.0,
+                              color: AppTokens.positive,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: AppTokens.spaceLg),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (!calorieHidden) ...[
+                                AppProgressBar(
+                                  label: 'Kalori',
+                                  valueLabel: targetKcal != null
+                                      ? '${IdFormatters.integer(summary.totalKcal)} / ${IdFormatters.integer(targetKcal)}'
+                                      : IdFormatters.integer(summary.totalKcal),
+                                  ratio: mainProgressRatio,
+                                  color: AppTokens.dataHue,
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              AppProgressBar(
+                                label: 'Protein',
+                                valueLabel: targetProt != null
+                                    ? '${summary.proteinG} / $targetProt g'
+                                    : '${summary.proteinG} g',
+                                ratio: (targetProt != null && targetProt > 0)
+                                    ? (summary.proteinG / targetProt)
+                                        .clamp(0.0, 1.0)
+                                    : 0.0,
+                                color: AppTokens.textPrimary,
+                              ),
+                              const SizedBox(height: 8),
+                              AppProgressBar(
+                                label: 'Air',
+                                valueLabel:
+                                    '${IdFormatters.integer(hydrationMl)} / ${IdFormatters.integer(hydrationTarget)} ml',
+                                ratio: hydrationTarget > 0
+                                    ? (hydrationMl / hydrationTarget)
+                                        .clamp(0.0, 1.0)
+                                    : 0.0,
+                                color: AppTokens.positive,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
-                    _progressBarRow(
-                      label: 'Air minum',
-                      rightLabel:
-                          '${IdFormatters.integer(hydrationMl)} / ${IdFormatters.integer(hydrationTarget)} ml',
-                      ratio: hydrationTarget > 0
-                          ? (hydrationMl / hydrationTarget).clamp(0.0, 1.0)
-                          : 0.0,
-                    ),
-                    const SizedBox(height: 8),
                     Text(
-                      'WHO minggu ini: ${weeklyWho.cardioMinutesThisWeek}/${weeklyWho.cardioTargetMin} mnt kardio · ${weeklyWho.strengthDaysThisWeek}/${weeklyWho.strengthTargetDays} hari kekuatan',
+                      'WHO: ${weeklyWho.cardioMinutesThisWeek}/${weeklyWho.cardioTargetMin} mnt · ${weeklyWho.strengthDaysThisWeek}/${weeklyWho.strengthTargetDays} hr kekuatan',
                       style: const TextStyle(
                         fontSize: AppTokens.fsMin,
                         color: AppTokens.textFaint,
@@ -702,47 +754,6 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _progressBarRow({
-    required String label,
-    required String rightLabel,
-    required double ratio,
-  }) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: AppTokens.fsSmall,
-                color: AppTokens.textSecondary,
-              ),
-            ),
-            Text(
-              rightLabel,
-              style: AppTheme.tabularNumberStyle.copyWith(
-                fontSize: AppTokens.fsSmall,
-                fontWeight: FontWeight.w500,
-                color: AppTokens.textPrimary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: 6,
-            backgroundColor: AppTokens.raised,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppTokens.dataHue),
-          ),
-        ),
-      ],
     );
   }
 

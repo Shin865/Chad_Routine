@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_visuals.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../onboarding_profile/data/profile_repository.dart';
 import '../data/food_repository.dart';
@@ -41,7 +42,7 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nutrisi & Food Diary'),
+        title: const Text('Nutrisi'),
         actions: [
           IconButton(
             tooltip: 'Hitung Kalori dari Foto',
@@ -155,7 +156,7 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'Catatan 6 Waktu Makan',
+                    'Waktu makan',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   TextButton.icon(
@@ -267,24 +268,32 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Ringkasan & Sisa Nutrisi Hari Ini',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            const Text('Ringkasan hari ini',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
             const SizedBox(height: 8),
             if (!summary.hasAnyLog)
               const Padding(
                 padding: EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Belum ada makanan yang dicatat hari ini (belum mencatat ≠ 0 konsumsi).',
+                  'Belum ada catatan (bukan 0 konsumsi).',
                   style:
                       TextStyle(color: AppTokens.textSecondary, fontSize: 12),
                 ),
               ),
             if (gap.isPortionOnlyMode)
-              const Text(
-                'Mode tanpa angka kalori aktif. Fokus pada piring makan seimbang: 1 porsi protein + 1 porsi karbo + sayur/buah.',
-                style: TextStyle(color: AppTokens.primaryDark),
+              BalancedPlateDiagram(
+                proteinG: summary.proteinG,
+                carbsG: summary.carbsG,
+                veggiesG: summary.fiberG * 4,
+                fruitG: summary.fiberG * 2,
               )
             else ...[
+              MacroStackedBar(
+                proteinG: summary.proteinG,
+                carbsG: summary.carbsG,
+                fatG: summary.fatG,
+              ),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,

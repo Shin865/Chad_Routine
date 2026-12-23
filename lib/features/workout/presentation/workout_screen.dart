@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/app_visuals.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../onboarding_profile/data/profile_repository.dart';
 import '../../routine/presentation/skip_reason_sheet.dart';
@@ -441,7 +442,8 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
   }
 
   Widget _buildExerciseLibraryTab(BuildContext context) {
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppTokens.spaceLg),
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
@@ -454,9 +456,25 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             onChanged: (_) => setState(() {}),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+          child: Container(
+            padding: const EdgeInsets.all(AppTokens.spaceMd),
+            decoration: BoxDecoration(
+              color: AppTokens.surface,
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+              border: Border.all(color: AppTokens.border),
+            ),
+            child: MuscleMapFilter(
+              recoveringMuscles: const {},
+              selectedMuscle: _selectedMuscle.isEmpty ? null : _selectedMuscle,
+              onSelectMuscle: (m) => setState(() => _selectedMuscle = m ?? ''),
+            ),
+          ),
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           child: Row(
             children: [
               Padding(
@@ -475,14 +493,6 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                   onSelected: (_) => setState(() => _selectedMuscle = ''),
                 ),
               ),
-              ...WorkoutPlannerService.allMuscleGroups.map((m) => Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: FilterChip(
-                      label: Text(m[0].toUpperCase() + m.substring(1)),
-                      selected: _selectedMuscle == m,
-                      onSelected: (_) => setState(() => _selectedMuscle = m),
-                    ),
-                  )),
             ],
           ),
         ),
@@ -520,81 +530,81 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             ],
           ),
         ),
-        Expanded(
-          child: FutureBuilder<List<Exercise>>(
-            future: ref.read(workoutRepositoryProvider).getExercises(
-                  muscleGroup: _selectedMuscle.isEmpty ? null : _selectedMuscle,
-                  equipment:
-                      _selectedEquipment.isEmpty ? null : _selectedEquipment,
-                  level: _selectedLevel.isEmpty ? null : _selectedLevel,
-                  favoritesOnly: _favoritesOnly,
-                  query: _searchCtrl.text,
+        FutureBuilder<List<Exercise>>(
+          future: ref.read(workoutRepositoryProvider).getExercises(
+                muscleGroup: _selectedMuscle.isEmpty ? null : _selectedMuscle,
+                equipment:
+                    _selectedEquipment.isEmpty ? null : _selectedEquipment,
+                level: _selectedLevel.isEmpty ? null : _selectedLevel,
+                favoritesOnly: _favoritesOnly,
+                query: _searchCtrl.text,
+              ),
+          builder: (context, snap) {
+            if (!snap.hasData) return const LoadingStateView();
+            final list = snap.data!;
+            if (list.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.all(AppTokens.spaceLg),
+                child: EmptyStateView(
+                  title: 'Tidak ada gerakan yang cocok',
+                  subtitle:
+                      'Coba longgarkan filter otot, alat, atau kata kunci pencarian.',
                 ),
-            builder: (context, snap) {
-              if (!snap.hasData) return const LoadingStateView();
-              final list = snap.data!;
-              if (list.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(AppTokens.spaceLg),
-                  child: EmptyStateView(
-                    title: 'Tidak ada gerakan yang cocok',
-                    subtitle:
-                        'Coba longgarkan filter otot, alat, atau kata kunci pencarian.',
-                  ),
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.all(AppTokens.spaceLg),
-                itemCount: list.length,
-                itemBuilder: (_, i) {
-                  final ex = list[i];
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      leading: ex.startImageAsset != null
-                          ? ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(AppTokens.radiusSm),
-                              child: Image.asset(
-                                ex.startImageAsset!,
-                                width: 52,
-                                height: 39,
-                                fit: BoxFit.cover,
-                              ),
-                            )
-                          : const SizedBox(
+              );
+            }
+            return ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppTokens.spaceLg),
+              itemCount: list.length,
+              itemBuilder: (_, i) {
+                final ex = list[i];
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: ex.startImageAsset != null
+                        ? ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusSm),
+                            child: Image.asset(
+                              ex.startImageAsset!,
                               width: 52,
                               height: 39,
-                              child: Icon(Icons.description_outlined,
-                                  size: 18, color: AppTokens.textSecondary),
+                              fit: BoxFit.cover,
                             ),
-                      title: Text(ex.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(
-                        '${ex.muscleGroup} · ${ex.equipment} · ${ex.level}${ex.hasFullMedia ? '' : ' · Teks (PARTIAL)'}',
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Favorit',
-                        icon: Icon(
-                          ex.isFavorite ? Icons.star : Icons.star_border,
-                          color: ex.isFavorite
-                              ? AppTokens.dataHue
-                              : AppTokens.textSecondary,
-                        ),
-                        onPressed: () async {
-                          await ref
-                              .read(workoutRepositoryProvider)
-                              .toggleExerciseFavorite(ex.id, !ex.isFavorite);
-                          setState(() {});
-                        },
-                      ),
-                      onTap: () => _showExerciseDetailDialog(context, ex),
+                          )
+                        : const SizedBox(
+                            width: 52,
+                            height: 39,
+                            child: Icon(Icons.description_outlined,
+                                size: 18, color: AppTokens.textSecondary),
+                          ),
+                    title: Text(ex.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(
+                      '${ex.muscleGroup} · ${ex.equipment} · ${ex.level}${ex.hasFullMedia ? '' : ' · Teks (PARTIAL)'}',
                     ),
-                  );
-                },
-              );
-            },
-          ),
+                    trailing: IconButton(
+                      tooltip: 'Favorit',
+                      icon: Icon(
+                        ex.isFavorite ? Icons.star : Icons.star_border,
+                        color: ex.isFavorite
+                            ? AppTokens.dataHue
+                            : AppTokens.textSecondary,
+                      ),
+                      onPressed: () async {
+                        await ref
+                            .read(workoutRepositoryProvider)
+                            .toggleExerciseFavorite(ex.id, !ex.isFavorite);
+                        setState(() {});
+                      },
+                    ),
+                    onTap: () => _showExerciseDetailDialog(context, ex),
+                  ),
+                );
+              },
+            );
+          },
         ),
       ],
     );
