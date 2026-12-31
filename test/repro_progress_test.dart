@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Belum ada catatan minum'), findsOneWidget);
 
-    await tester.tap(find.text('Progres Tubuh'));
+    await tester.tap(find.text('Tubuh'));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada data, catat ukuran pertama'), findsOneWidget);
 
@@ -49,7 +49,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Progres Tubuh'));
+    await tester.tap(find.text('Tubuh'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Pengukuran tunggal: 65.0 kg'), findsOneWidget);
 
@@ -76,7 +76,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Progres Tubuh'));
+    await tester.tap(find.text('Tubuh'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Rata-rata bergerak (3 terakhir): 65.0 kg'),
         findsOneWidget);
