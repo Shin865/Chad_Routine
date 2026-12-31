@@ -217,15 +217,6 @@ class ProfileScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.smart_toy_outlined),
-                      title: const Text('Asisten AI (Opsional)'),
-                      subtitle: const Text(
-                          'Atur mode local-only / mati / API eksternal'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/ai-assistant'),
-                    ),
-                    const Divider(height: 1),
-                    ListTile(
                       leading: const Icon(Icons.image_outlined),
                       title: const Text('Atribusi Media Latihan'),
                       subtitle:

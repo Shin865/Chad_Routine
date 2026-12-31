@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
@@ -25,11 +24,9 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
 
   static const _mealSlots = <(String key, String label)>[
     ('sarapan', 'Sarapan'),
-    ('snack_pagi', 'Snack Pagi'),
-    ('makan_siang', 'Makan Siang'),
-    ('snack_sore', 'Snack Sore'),
-    ('makan_malam', 'Makan Malam'),
-    ('snack_malam', 'Snack Malam'),
+    ('makan_siang', 'Makan siang'),
+    ('makan_malam', 'Makan malam'),
+    ('snack_sore', 'Camilan (opsional)'),
   ];
 
   @override
@@ -42,18 +39,8 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nutrisi'),
+        title: const Text('Makan'),
         actions: [
-          IconButton(
-            tooltip: 'Hitung Kalori dari Foto',
-            icon: const Icon(Icons.camera_alt_outlined),
-            onPressed: () => context.push('/photo-calorie?dateKey=$dateKey'),
-          ),
-          IconButton(
-            tooltip: 'Meal Planner',
-            icon: const Icon(Icons.calendar_view_week_outlined),
-            onPressed: () => context.push('/meal-planner'),
-          ),
           IconButton(
             tooltip: 'Salin Kemarin',
             icon: const Icon(Icons.copy_all_outlined),
@@ -152,25 +139,24 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
               _buildRecommendationSection(
                   profile, target, summary, calorieHidden, dateKey),
               const SizedBox(height: 16),
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Waktu makan',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  TextButton.icon(
-                    onPressed: () =>
-                        context.push('/photo-calorie?dateKey=$dateKey'),
-                    icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                    label: const Text('Dari Foto'),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               ..._mealSlots.map((slot) {
-                final slotEntries =
-                    entries.where((e) => e.mealSlot == slot.$1).toList();
+                final slotEntries = entries
+                    .where((e) => slot.$1 == 'snack_sore'
+                        ? (e.mealSlot == 'snack_sore' ||
+                            e.mealSlot == 'snack_pagi' ||
+                            e.mealSlot == 'snack_malam')
+                        : e.mealSlot == slot.$1)
+                    .toList();
                 return Card(
                   margin: const EdgeInsets.only(bottom: 10),
                   child: Padding(

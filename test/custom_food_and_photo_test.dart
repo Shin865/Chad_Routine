@@ -3,16 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chad_routine/core/database/app_database.dart';
 import 'package:chad_routine/features/nutrition/data/food_repository.dart';
 import 'package:chad_routine/features/nutrition/data/food_seed_service.dart';
-import 'package:chad_routine/features/nutrition/domain/photo_calorie_estimator_service.dart';
-
-class _MockPhotoRecognizer implements PhotoFoodRecognizer {
-  final List<(String, int)> results;
-  _MockPhotoRecognizer(this.results);
-
-  @override
-  Future<List<(String, int)>> recognizeFromImageBytes(List<int> bytes) async =>
-      results;
-}
 
 void main() {
   late AppDatabase db;
@@ -111,45 +101,5 @@ void main() {
     // Hapus dari Makanan Saya
     await foodRepo.deleteCustomFood(id);
     expect(await foodRepo.searchFoods('', myFoodsOnly: true), isEmpty);
-  });
-
-  test(
-      'Bagian 3: Photo calorie estimator (online mock, tidak dikenali, offline fallback, koreksi)',
-      () async {
-    final foods = await foodRepo.searchFoods('');
-    final estimator = PhotoCalorieEstimatorService();
-
-    // Tanpa persetujuan -> wajib jalur offline_fallback
-    final offlineRes = await estimator.analyzePhoto(
-      imageBytes: [1, 2, 3],
-      localFoods: foods,
-      hasExplicitConsent: false,
-      onlineRecognizer: _MockPhotoRecognizer([('Nasi Putih', 150)]),
-    );
-    expect(offlineRes.pathwayUsed, 'offline_fallback');
-    expect(offlineRes.candidates, isEmpty);
-
-    // Dengan persetujuan + mock recognizer (1 dikenali, 1 tidak dikenali)
-    final onlineRes = await estimator.analyzePhoto(
-      imageBytes: [1, 2, 3],
-      localFoods: foods,
-      hasExplicitConsent: true,
-      onlineRecognizer: _MockPhotoRecognizer([
-        ('Nasi Putih', 150),
-        ('Makanan Misterius XYZ', 100),
-      ]),
-    );
-    expect(onlineRes.pathwayUsed, 'online_ai');
-    expect(onlineRes.candidates[0].isRecognized, true);
-    expect(onlineRes.candidates[1].isRecognized, false); // Tidak dikarang
-
-    // Koreksi porsi oleh pengguna -> hitung deterministik + rentang kalori
-    final nasi = onlineRes.candidates[0].matchedFood!;
-    final est = PhotoCalorieEstimatorService.computeEstimate([
-      ConfirmedPhotoItem(food: nasi, grams: 200),
-    ]);
-    expect(est.totalKcal, 260); // 130 * 2
-    expect(est.kcalMin, lessThan(est.totalKcal));
-    expect(est.kcalMax, greaterThan(est.totalKcal));
   });
 }
