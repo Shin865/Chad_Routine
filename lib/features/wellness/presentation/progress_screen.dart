@@ -1,12 +1,7 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/formatters.dart';
@@ -31,7 +26,7 @@ class ProgressScreen extends ConsumerWidget {
     final skipStatsAsync = ref.watch(weeklySkipStatsProvider);
 
     return DefaultTabController(
-      length: 5,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Progres'),
@@ -40,9 +35,8 @@ class ProgressScreen extends ConsumerWidget {
             tabs: [
               Tab(text: 'Hidrasi'),
               Tab(text: 'Tidur'),
-              Tab(text: 'Progres Tubuh'),
+              Tab(text: 'Tubuh'),
               Tab(text: 'Kekuatan'),
-              Tab(text: 'Mikronutrien'),
             ],
           ),
         ),
@@ -59,7 +53,6 @@ class ProgressScreen extends ConsumerWidget {
             _buildBodyTab(
                 context, ref, todayKey, profile, bodyAsync, skipStatsAsync),
             _buildStrengthTab(ref, strengthAsync),
-            _buildMicronutrientTab(profile?.biologicalSex == 'female'),
           ],
         ),
       ),
@@ -618,19 +611,7 @@ class ProgressScreen extends ConsumerWidget {
             ...items.reversed.map((m) => Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
-                    leading: !kIsWeb &&
-                            m.photoPath != null &&
-                            File(m.photoPath!).existsSync()
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Image.file(
-                              File(m.photoPath!),
-                              width: 44,
-                              height: 44,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        : const Icon(Icons.straighten_outlined),
+                    leading: const Icon(Icons.straighten_outlined),
                     title: Text(
                       '${m.dateKey} • Berat: ${m.weightKgX10 != null ? '${m.weightKgX10! / 10} kg' : '-'}'
                       '${m.heightCmX10 != null ? ' • Tinggi: ${m.heightCmX10! / 10} cm' : ''}',
@@ -709,38 +690,6 @@ class ProgressScreen extends ConsumerWidget {
           },
         );
       },
-    );
-  }
-
-  Widget _buildMicronutrientTab(bool isFemale) {
-    return ListView(
-      padding: const EdgeInsets.all(AppTokens.spaceMd),
-      children: [
-        const Card(
-          color: AppTokens.warningBg,
-          child: Padding(
-            padding: EdgeInsets.all(12),
-            child: Text(
-              'Referensi mikronutrien berdasarkan AKG dewasa. Tidak ada klaim defisiensi medis dari data harian; nilai pangan yang tidak diketahui ditandai terpisah.',
-              style: TextStyle(fontSize: 12),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...WellnessRepository.micronutrientRefs.map((refItem) => Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text(refItem.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('Sumber: ${refItem.source}'),
-                trailing: Text(
-                  '${isFemale ? refItem.femaleTarget : refItem.maleTarget} ${refItem.unit}/hr',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: AppTokens.primary),
-                ),
-              ),
-            )),
-      ],
     );
   }
 
@@ -915,46 +864,13 @@ class ProgressScreen extends ConsumerWidget {
                       labelText: 'Lingkar paha (cm, opsional)'),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: kIsWeb
-                          ? () {
-                              ScaffoldMessenger.of(ctx).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Foto lokal hanya tersedia di perangkat Android.',
-                                  ),
-                                ),
-                              );
-                            }
-                          : () async {
-                              final picker = ImagePicker();
-                              final xfile = await picker.pickImage(
-                                  source: ImageSource.gallery,
-                                  imageQuality: 80);
-                              if (xfile != null) {
-                                final appDir =
-                                    await getApplicationDocumentsDirectory();
-                                final dest = p.join(
-                                  appDir.path,
-                                  'body_${DateTime.now().millisecondsSinceEpoch}${p.extension(xfile.path)}',
-                                );
-                                await File(xfile.path).copy(dest);
-                                setModalState(() => photoPath = dest);
-                              }
-                            },
-                      icon: const Icon(Icons.photo_outlined),
-                      label: Text(photoPath == null
-                          ? 'Foto Lokal (Opsional)'
-                          : 'Ganti Foto'),
-                    ),
-                    if (photoPath != null)
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setModalState(() => photoPath = null),
-                      ),
-                  ],
+                const SizedBox(height: 8),
+                const Text(
+                  'Catatan tanpa foto lokal (fitur kamera telah dihapus).',
+                  style: TextStyle(
+                    fontSize: AppTokens.fsSmall,
+                    color: AppTokens.textSecondary,
+                  ),
                 ),
               ],
             ),

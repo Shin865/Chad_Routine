@@ -1,8 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Izin minimal: notifikasi lokal (Android 13+), boot receiver untuk menjadwalkan ulang pengingat, dan internet hanya untuk AI API opsional -->
+    <!-- Izin minimal: notifikasi lokal (Android 13+) dan boot receiver untuk menjadwalkan ulang pengingat (100% offline, tanpa INTERNET/CAMERA) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
         android:label="ChadRoutine"

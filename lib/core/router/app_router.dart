@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/ai_assistant/presentation/ai_assistant_screen.dart';
 import '../../features/dashboard/presentation/home_dashboard_screen.dart';
-import '../../features/nutrition/presentation/meal_planner_screen.dart';
 import '../../features/nutrition/presentation/nutrition_screen.dart';
-import '../../features/nutrition/presentation/photo_calorie_screen.dart';
 import '../../features/onboarding_profile/data/profile_repository.dart';
 import '../../features/onboarding_profile/presentation/onboarding_screen.dart';
 import '../../features/onboarding_profile/presentation/profile_screen.dart';
@@ -41,27 +38,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const WhyThisNumberScreen(),
       ),
       GoRoute(
-        path: '/meal-planner',
-        builder: (_, __) => const MealPlannerScreen(),
+        path: '/routines',
+        builder: (_, __) => const RoutineScreen(),
       ),
       GoRoute(
         path: '/media-attribution',
         builder: (_, __) => const MediaAttributionScreen(),
       ),
       GoRoute(
-        path: '/photo-calorie',
-        builder: (_, state) => PhotoCalorieScreen(
-          dateKey: state.uri.queryParameters['dateKey'] ??
-              DateTime.now().toIso8601String().substring(0, 10),
-        ),
-      ),
-      GoRoute(
         path: '/sport-options',
         builder: (_, __) => const SportOptionsScreen(),
-      ),
-      GoRoute(
-        path: '/ai-assistant',
-        builder: (_, __) => const AiAssistantScreen(),
       ),
       GoRoute(
         path: '/settings',
@@ -79,10 +65,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/home', builder: (_, __) => const HomeDashboardScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-                path: '/routines', builder: (_, __) => const RoutineScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
@@ -123,11 +105,10 @@ class _AppShell extends StatelessWidget {
             initialLocation: idx == navigationShell.currentIndex,
           ),
           destinations: const [
-            NavigationDestination(icon: Icon(AppIcons.navHome), label: 'Home'),
             NavigationDestination(
-                icon: Icon(AppIcons.routine), label: 'Rutinitas'),
+                icon: Icon(AppIcons.navHome), label: 'Hari ini'),
             NavigationDestination(
-                icon: Icon(AppIcons.navNutrition), label: 'Nutrisi'),
+                icon: Icon(AppIcons.navNutrition), label: 'Makan'),
             NavigationDestination(
                 icon: Icon(AppIcons.navWorkout), label: 'Latihan'),
             NavigationDestination(

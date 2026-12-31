@@ -85,83 +85,34 @@ class RoutineRepository {
     'Lainnya',
   ];
 
+  /// 4 pengingat minum air default, tersebar merata antara jam bangun dan tidur.
+  static const List<String> defaultHydrationReminderTimes = [
+    '08:00',
+    '11:30',
+    '15:00',
+    '19:00',
+  ];
+
+  /// Hanya 2 template utama: Hari kerja (<=7 item) & Libur (<=5 item).
+  /// Data mode lama tetap dipetakan aman lewat infoFor().
   static const List<WorkdayModeInfo> workdayModes = [
     WorkdayModeInfo(
       key: 'normal',
-      label: 'Hari normal',
-      tip: 'Jadwal makan teratur 3x utama ditambah snack protein bila perlu.',
-      microActivity: 'Peregangan bahu dan jalan santai 5 menit tiap 2 jam.',
-    ),
-    WorkdayModeInfo(
-      key: 'office',
-      label: 'Kantor / WFO',
-      tip:
-          'Siapkan bekal atau pilih lauk protein kantin (ayam panggang, telur, tempe).',
-      microActivity:
-          'Jalan tangga 5 menit atau mobilitas punggung atas di kursi (3–5 mnt).',
-    ),
-    WorkdayModeInfo(
-      key: 'field',
-      label: 'Lapangan',
-      tip:
-          'Bawa botol air minum dan snack praktis (telur rebus, kacang, pisang).',
-      microActivity: 'Hidrasi ekstra dan peregangan betis setelah berkendara.',
-    ),
-    WorkdayModeInfo(
-      key: 'wfh',
-      label: 'WFH',
-      tip: 'Manfaatkan dapur rumah untuk masakan sederhana tinggi protein.',
-      microActivity: 'Gerak 5 menit (squat dan push-up dinding) di sela rapat.',
-    ),
-    WorkdayModeInfo(
-      key: 'shift',
-      label: 'Kerja shift',
-      tip: 'Geser jendela makan mengikuti jam bangun tanpa menggandakan porsi.',
-      microActivity:
-          'Jalan ringan 5 menit saat pergantian jam kerja; jaga jadwal tidur.',
-    ),
-    WorkdayModeInfo(
-      key: 'overtime',
-      label: 'Lembur',
-      tip:
-          'Pilih makan malam ringan tinggi protein agar tidur tidak terganggu.',
-      microActivity: 'Peregangan leher dan pergelangan tangan 3 menit.',
-    ),
-    WorkdayModeInfo(
-      key: 'travel',
-      label: 'Perjalanan',
-      tip:
-          'Prioritaskan makanan kemasan aman atau warung sederhana dan air mineral.',
-      microActivity: 'Jalan kaki 10 menit saat transit atau tiba di tujuan.',
-    ),
-    WorkdayModeInfo(
-      key: 'limited_time',
-      label: 'Waktu terbatas',
-      tip: 'Gunakan opsi tanpa masak dan sesi latihan ringkas 20 menit.',
-      microActivity: '3 menit mobilitas penuh sebelum mandi.',
-    ),
-    WorkdayModeInfo(
-      key: 'fasting',
-      label: 'Puasa / Ramadan',
-      tip:
-          'Bagi asupan di Sahur (protein + serat + air) dan Berbuka (bertahap).',
-      microActivity:
-          'Latihan kekuatan ringan menjelang berbuka atau 1–2 jam setelahnya.',
+      label: 'Hari kerja',
+      tip: 'Maks 7 item inti: bangun, 3 makan, gerak sore, latihan, tidur.',
+      microActivity: 'Peregangan bahu & jalan santai 5–10 menit di sore hari.',
     ),
     WorkdayModeInfo(
       key: 'holiday',
-      label: 'Hari libur',
-      tip:
-          'Pertahankan jam makan utama dan nikmati aktivitas fisik luar ruang.',
-      microActivity: 'Jalan pagi santai 20–30 menit bersama keluarga.',
+      label: 'Libur',
+      tip: 'Maks 5 item santai: bangun, 3 makan, latihan atau jalan santai.',
+      microActivity: 'Jalan santai 20–30 menit bila tidak latihan.',
     ),
   ];
 
   static WorkdayModeInfo infoFor(String key) {
-    return workdayModes.firstWhere(
-      (m) => m.key == key,
-      orElse: () => workdayModes.first,
-    );
+    if (key == 'holiday' || key == 'libur') return workdayModes[1];
+    return workdayModes[0];
   }
 
   /// Alternatif pengganti sekategori dengan deskripsi konkret dan durasi.
@@ -312,126 +263,125 @@ class RoutineRepository {
       return;
     }
 
-    final items = workdayMode == 'fasting'
+    final isHoliday = workdayMode == 'holiday' || workdayMode == 'libur';
+    final parsedDate = DateTime.tryParse(dateKey);
+    final isWorkoutDay = parsedDate == null ||
+        parsedDate.weekday == DateTime.monday ||
+        parsedDate.weekday == DateTime.wednesday ||
+        parsedDate.weekday == DateTime.friday;
+
+    final items = isHoliday
         ? [
             (
-              'Bangun & Sahur Seimbang',
-              'meal',
-              '04:15',
-              30,
-              'Minum 500 ml air putih bertahap, lalu makan 1 porsi karbo kompleks + 1 porsi protein + sayur.',
-              'Menjaga energi dan hidrasi selama berpuasa.',
-              'Porsi makan sahur & ml air tercatat',
+              'Bangun & minum air',
+              'wake',
+              '07:30',
+              10,
+              'Minum 1 gelas air (250 ml) lalu peregangan ringan.',
+              'Hidrasi awal hari libur.',
+              '250 ml air pagi',
             ),
             (
-              'Gerak Ringan Kantor / Rumah',
-              'work_activity',
-              '12:30',
-              5,
-              'Berdiri dari kursi, putar bahu 10x, dan jalan santai 5 menit tanpa terengah.',
-              'Mengurangi kaku punggung selama jam kerja.',
-              'Durasi gerak 5 menit',
-            ),
-            (
-              'Berbuka Bertahap & Hidrasi',
+              'Sarapan',
               'meal',
-              '18:05',
+              '08:30',
               25,
-              'Mulai dengan 1 gelas air (250 ml) dan buah secukupnya, lanjutkan makan utama tinggi protein.',
-              'Mengembalikan cairan tubuh tanpa membebani lambung.',
-              'Entri makan berbuka tercatat',
+              'Porsi protein + karbo + buah atau sayur.',
+              'Energi awal hari.',
+              'Entri sarapan',
             ),
             (
-              'Latihan Kekuatan / Jalan',
+              'Makan siang',
+              'meal',
+              '13:00',
+              30,
+              'Lauk protein, nasi/karbo, dan sayur.',
+              'Menjaga asupan harian.',
+              'Entri makan siang',
+            ),
+            (
+              'Latihan / jalan santai',
               'workout',
-              '19:45',
+              '16:30',
               35,
-              'Jalankan sesi Full Body A/B dengan beban nyaman atau jalan cepat 25 menit.',
-              'Menjaga massa otot selama bulan puasa.',
-              'Set, repetisi, dan RPE tercatat',
+              'Pilih salah satu: sesi latihan ringan atau jalan santai.',
+              'Tetap aktif tanpa berlebihan.',
+              'Sesi latihan atau jalan',
             ),
             (
-              'Persiapan Tidur Cukup',
-              'sleep',
-              '22:00',
-              15,
-              'Matikan layar 15 menit sebelum tidur dan siapkan air minum untuk sahur.',
-              'Mendukung pemulihan otot dan hormon.',
-              'Jam tidur & kualitas tercatat',
+              'Makan malam',
+              'meal',
+              '19:30',
+              25,
+              'Lengkapi sisa protein dan sayur hari ini.',
+              'Pemulihan otot malam.',
+              'Entri makan malam',
             ),
           ]
         : [
             (
-              'Bangun, Air Putih & Peregangan',
+              'Bangun & minum air',
               'wake',
               '06:30',
               10,
-              'Minum 1 gelas air (250 ml), lalu peregangan leher dan bahu 2 menit.',
-              'Mengaktifkan hidrasi pagi dan melancarkan aliran darah.',
-              '250 ml air pagi tercatat',
+              'Minum 1 gelas air (250 ml) dan peregangan singkat.',
+              'Hidrasi awal hari kerja.',
+              '250 ml air pagi',
             ),
             (
-              'Sarapan Tinggi Protein',
+              'Sarapan',
               'meal',
               '07:15',
               20,
-              'Konsumsi 1 porsi karbohidrat (nasi/oat) + 1 sumber protein (telur/ayam/tempe) + buah/sayur.',
-              'Memenuhi awal target protein harian.',
-              'Entri sarapan di Food Diary',
+              'Karbo sederhana + lauk protein (telur/ayam/tempe).',
+              'Awal target protein harian.',
+              'Entri sarapan',
             ),
             (
-              'Mikro-Aktivitas Kerja',
-              'work_activity',
-              '10:30',
-              5,
-              'Berdiri dari meja kerja, lakukan peregangan dada dan jalan kaki 5 menit.',
-              'Memutus duduk terlalu lama saat bekerja.',
-              '5 menit aktivitas kerja',
-            ),
-            (
-              'Makan Siang Seimbang',
+              'Makan siang',
               'meal',
               '12:30',
               30,
-              'Pilih 1 centong nasi, 100 g lauk protein tanpa goreng berlebihan, dan 1 mangkuk sayur.',
-              'Menjaga energi siang hari dan asupan serat.',
-              'Entri makan siang di Food Diary',
+              '1 centong nasi, lauk protein, dan sayur.',
+              'Energi siang hari.',
+              'Entri makan siang',
             ),
             (
-              'Cek Hidrasi Sore',
-              'hydration',
+              'Gerak singkat sore',
+              'work_activity',
               '15:30',
-              5,
-              'Minum 1–2 gelas air (250–500 ml) untuk mengejar target hidrasi harian.',
-              'Mencegah dehidrasi ringan sebelum latihan sore.',
-              'Volume air (ml) tercatat',
+              10,
+              'Berdiri, peregangan bahu, dan jalan santai 5–10 menit.',
+              'Memutus duduk terlalu lama.',
+              'Durasi gerak 5–10 mnt',
             ),
+            if (isWorkoutDay)
+              (
+                'Latihan',
+                'workout',
+                '17:30',
+                40,
+                'Sesi Full Body A/B (3 set/gerakan) sesuai alat yang dimiliki.',
+                'Latihan kekuatan 3 hari/minggu.',
+                'Set & beban tercatat',
+              ),
             (
-              'Latihan Kekuatan / Gerak Terjadwal',
-              'workout',
-              '17:30',
-              40,
-              'Ikuti program Full Body A/B (3 set per gerakan) atau jalan cepat 30 menit.',
-              'Merangsang pertumbuhan otot dan kebugaran jantung.',
-              'Sesi latihan & RPE tercatat',
-            ),
-            (
-              'Makan Malam Pemulihan',
+              'Makan malam',
               'meal',
               '19:30',
               25,
-              'Lengkapi sisa kebutuhan protein harian dengan porsi seimbang dan sayur.',
-              'Mendukung sintesis protein otot saat tidur.',
-              'Entri makan malam di Food Diary',
+              'Lengkapi sisa protein harian dengan sayur.',
+              'Pemulihan otot saat tidur.',
+              'Entri makan malam',
             ),
             (
-              'Persiapan Tidur (7–8 Jam)',
+              'Bersiap tidur',
               'sleep',
               '22:00',
               15,
-              'Kurangi cahaya gawai, catat jam tidur, dan targetkan durasi tidur 7–8 jam.',
-              'Pemulihan sistem saraf dan jaringan otot.',
-              'Durasi & kualitas tidur tercatat',
+              'Kurangi layar 15 menit dan catat jam tidur.',
+              'Target tidur 7–8 jam.',
+              'Durasi tidur tercatat',
             ),
           ];
 

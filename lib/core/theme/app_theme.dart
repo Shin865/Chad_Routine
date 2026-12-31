@@ -10,9 +10,9 @@ class AppTheme {
     fontFeatures: [FontFeature.tabularFigures()],
   );
 
-  /// Satu-satunya tema aplikasi: GELAP NETRAL (`true-black-flat` + data hue lime).
-  static ThemeData get dark {
-    const colorScheme = ColorScheme.dark(
+  /// Satu-satunya tema aplikasi: TERANG NETRAL (`achromatic-ledger` + hijau dalam #1E6B45).
+  static ThemeData get light {
+    const colorScheme = ColorScheme.light(
       primary: AppTokens.primary,
       onPrimary: AppTokens.primaryInk,
       secondary: AppTokens.activeNavPill,
@@ -20,14 +20,14 @@ class AppTheme {
       surface: AppTokens.surface,
       onSurface: AppTokens.textPrimary,
       error: AppTokens.negative,
-      onError: AppTokens.primaryInk,
+      onError: AppTokens.surface,
       outline: AppTokens.border,
       surfaceTint: Colors.transparent,
     );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       fontFamily: AppTokens.fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppTokens.ground,
@@ -35,7 +35,7 @@ class AppTheme {
       dividerColor: AppTokens.border,
       splashColor: AppTokens.textPrimary.withAlpha(20),
       highlightColor: AppTokens.textPrimary.withAlpha(10),
-      extensions: const [AppColorsExtension.dark],
+      extensions: const [AppColorsExtension.light],
       textTheme: const TextTheme(
         titleLarge: TextStyle(
           fontFamily: AppTokens.fontFamily,
@@ -75,10 +75,10 @@ class AppTheme {
         centerTitle: false,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
           systemNavigationBarColor: AppTokens.ground,
-          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarIconBrightness: Brightness.dark,
           systemNavigationBarDividerColor: Colors.transparent,
         ),
         titleTextStyle: TextStyle(
@@ -251,15 +251,14 @@ class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppTokens.raised,
+        backgroundColor: AppTokens.primary,
         contentTextStyle: const TextStyle(
           fontFamily: AppTokens.fontFamily,
           fontSize: AppTokens.fsBody,
-          color: AppTokens.textPrimary,
+          color: AppTokens.primaryInk,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.radiusControl),
-          side: const BorderSide(color: AppTokens.border),
         ),
         behavior: SnackBarBehavior.floating,
       ),

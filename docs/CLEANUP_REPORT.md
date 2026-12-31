@@ -1,80 +1,71 @@
-# Laporan Pembersihan Repository (Cleanup Report)
+# Laporan Pembersihan Repository & Audit GitHub Hygiene
 
-Branch kerja: `cleanup/standalone-mobile`  
-Tujuan: Merapikan repository **ChadRoutine** menjadi aplikasi **Android standalone** tanpa mengubah perilaku, tampilan, data pengguna, identitas aplikasi, maupun tanda tangan APK.
-
----
-
-## 1. Tabel Penghapusan
-
-| Item (file/folder/paket/izin) | Kategori | Alasan | Bukti | Commit | Cara mengembalikan |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `web/index.html`, `web/manifest.json`, `web/sqlite3.wasm` | Platform non-mobile | Proyek menjadi Android-only; tidak ada target web di CI/release. Dapat dibuat ulang via `flutter create --platforms=web`. | Tidak ada referensi aktif di `ci.yml` atau `release.yml`. | `c9d1e54` | `git revert c9d1e54` |
-| `lib/core/database/db_connection_web.dart` | Kode platform web | Stub koneksi SQLite WASM in-memory untuk preview web; tidak dipakai pada build Android. | Hanya diekspor kondisional oleh `db_connection.dart`. | `c9d1e54` | `git revert c9d1e54` |
-| `lib/features/settings_backup/data/file_saver_web.dart` | Kode platform web | Stub penyimpanan file web; tidak dipakai pada build Android. | Hanya diekspor kondisional oleh `file_saver.dart`. | `c9d1e54` | `git revert c9d1e54` |
-| `cupertino_icons` (`pubspec.yaml` + `pubspec.lock`) | Dependensi tak terpakai | Tidak ada impor `package:cupertino_icons/` di `lib/` maupun `test/`. | Grep impor = `0`, `flutter analyze` bersih, `flutter build apk --release` lulus. | `e3e8853` | `git revert e3e8853` |
-| Entri `**/ios/Flutter/.last_build_id` di `.gitignore` | Konfigurasi platform iOS | Proyek tidak memiliki folder `ios/`. | Pohon folder top-level tidak memuat `ios/`. | `ed33b75` | `git revert ed33b75` |
+Branch kerja: `chore/cleanup-and-gitignore`  
+Tujuan: Memastikan repository **ChadRoutine** bersih, standalone Android, bebas file rahasia/build yang dilacak Git, dan lulus build/tes dari **clone bersih**.
 
 ---
 
-## 2. Dipertahankan Dengan Sengaja
+## 1. GitHub Hygiene & `.gitignore`
 
-| Item | Alasan Dipertahankan |
+| File / Pola | Kategori | Tadinya dilacak? | Tindakan | Commit |
+| :--- | :--- | :---: | :--- | :--- |
+| `*.orig`, `*.rej`, `*.bak`, `*~`, `*.tmp`, `hs_err_pid*` | Sisa editor/crash | Tidak | Ditambahkan ke `.gitignore` | `0f3bf1e` |
+| `.flutter-versions`, `.packages`, `test/.test_coverage.dart`, `**/GeneratedPluginRegistrant.{java,m,h}` | Artefak Flutter | Tidak | Ditambahkan ke `.gitignore` | `0f3bf1e` |
+| `/android/app/build/`, `*.apk`, `*.aab`, `*.ap_`, `*.dex` | Artefak build Android | Tidak | Ditambahkan ke `.gitignore` | `0f3bf1e` |
+| `**/*.pfx`, `**/id_rsa*`, `serviceAccount*.json`, `secrets*.json`, `google-services.json` | Rahasia | Tidak | Ditambahkan ke `.gitignore` | `0f3bf1e` |
+| `node_modules/`, `.cache/` | Alat lokal | Tidak | Ditambahkan ke `.gitignore` | `0f3bf1e` |
+| `**/ios/Flutter/.last_build_id` | Platform iOS lama | Tidak | Sudah dihapus pada cleanup sebelumnya | `ed33b75` |
+
+### Sengaja TIDAK Di-ignore (Wajib Tetap Dilacak)
+`pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `lib/`, `test/`, `assets/fonts/`, `assets/exercises/`, `lib/core/database/app_database.g.dart`, `android/app/build.gradle`, `android/settings.gradle`, `android/gradle.properties`, `android/gradle/wrapper/gradle-wrapper.properties`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `README.md`, `docs/MEDIA_ATTRIBUTION.md`.  
+Terverifikasi dengan `git check-ignore -v`: **0** file penting ter-ignore.
+
+---
+
+## 2. Pemindaian Rahasia & Riwayat Git
+
+- **Working tree (`git ls-files`)**: **`0`** kecocokan pola rahasia (`AKIA`, `AIza`, `sk-`, `ghp_`, `xox`, `BEGIN PRIVATE KEY`).
+- **Riwayat Git (`git log --all --diff-filter=A --name-only`)**: **`0`** file sensitif (`key.properties`, `*.jks`, `*.keystore`, `.env`, `*.apk`, `*.aab`, `*.pem`, `*.p12`, `*.pfx`, `id_rsa`, `serviceAccount`).
+- **Tracked-but-ignored (`git ls-files -ci --exclude-standard`)**: **kosong (0 file)**.
+- **Rekomendasi rotasi**: Tidak diperlukan (tidak ada rahasia yang pernah masuk Git).
+
+---
+
+## 3. Dipertahankan Dengan Sengaja
+
+| Item | Alasan |
 | :--- | :--- |
-| `applicationId = com.chadroutine.healthcoach`, `namespace = com.chadroutine.chad_routine`, `version = 1.0.0-beta.1+1` | Identitas aplikasi dan kompatibilitas pembaruan di atas versi lama. |
-| `signingConfigs.release` & pengaman `android/key.properties` | Menjamin APK release hanya ditandatangani dengan keystore rilis asli (`de6065a7...`). |
-| `lib/core/database/app_database.dart` (`schemaVersion = 4`) & seluruh migrasi v1→v2→v3→v4 | Menjaga integritas data pengguna lama saat upgrade. |
-| `lib/core/database/app_database.g.dart` | Berkas generated Drift yang di-commit; CI tidak menjalankan `build_runner`. |
-| `assets/exercises/*.png` (22 file) & `assets/fonts/Geist-*.ttf` (4 file) | Semua 22 gambar latihan terpakai di kode/seed; 4 font Geist terdaftar di `pubspec.yaml`. |
-| `dio` & izin `INTERNET` | Masih dipakai untuk fitur **opsional** berpersetujuan pengguna: `ai_assistant_service.dart` (AI API eksternal) dan `photo_calorie_estimator_service.dart` (estimasi foto OpenAI-compatible). |
-| `sqlite3_flutter_libs` | Dependensi runtime native Android untuk `drift` (tidak memiliki impor Dart langsung). |
-| Izin `POST_NOTIFICATIONS` & `RECEIVE_BOOT_COMPLETED` | Dipakai oleh pengingat rutinitas lokal 5/10/15 menit dan `ScheduledNotificationBootReceiver`. |
-| `.github/workflows/ci.yml` & `.github/workflows/release.yml` | Workflow build, test, dan release APK bertanda tangan yang aktif. |
-| `scripts/generate_exercise_media.py`, `scripts/generate_launcher_icons.py`, `scripts/build_apk.ps1`, `scripts/health_check.ps1` | Skrip utilitas pengembang yang masih relevan untuk build dan pembuatan aset. |
+| `applicationId = com.chadroutine.healthcoach`, `namespace = com.chadroutine.chad_routine`, `version = 1.0.0-beta.3+3` | Identitas aplikasi & jalur update pengguna lama. |
+| `signingConfigs.release` & pengaman `android/key.properties` | Build release wajib memakai keystore asli (`de6065a7...`). |
+| `app_database.dart` (`schemaVersion = 4`) & seluruh migrasi v1→v4 + `app_database.g.dart` | Integritas data pengguna lama & CI tidak menjalankan `build_runner`. |
+| `sqlite3_flutter_libs` | Dependensi runtime native Android untuk `drift` (0 impor Dart langsung). |
+| `assets/exercises/*.png` (22 PNG CC0) & `assets/fonts/Geist-*.ttf` (4 TTF) | Seluruhnya terpakai. |
+| `POST_NOTIFICATIONS` & `RECEIVE_BOOT_COMPLETED` | Pengingat rutinitas/air lokal offline & penjadwalan ulang pasca-reboot. |
 
 ---
 
-## 3. Perbandingan Sebelum vs Sesudah
+## 4. Metrik & Identitas
 
-| Metrik | Baseline (`4da640e`) | Sesudah (`ed33b75`) | Keterangan |
-| :--- | :--- | :--- | :--- |
-| Ukuran APK release | `34.190.223` byte (`32,61 MB`) | `34.189.218` byte (`32,61 MB`) | Turun `1.005` byte |
-| File Dart di `lib/` | `47` file | `45` file | `-2` stub web |
-| Total baris di `lib/` | `32.018` baris | `32.000` baris | `-18` baris |
-| Dependensi langsung (`pubspec.yaml`) | `18` paket | `17` paket | `-1` (`cupertino_icons`) |
-| Izin Android (`AndroidManifest.xml`) | `3` izin (`POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `INTERNET`) | `3` izin | Semua masih dipakai |
-| Warning/Info `flutter analyze` | `0` issues | `0` issues | Bersih |
-| Jumlah tes (`flutter test`) | `35` lulus | `35` lulus | Tidak ada tes berkurang |
-| Aset di `assets/` | `26` file (22 PNG + 4 TTF) | `26` file | Tidak ada aset yatim |
+- **Tracked files**: `131` file
+- **Ukuran `.git`**: `1.74 MB` (`1.828.315` byte)
+- **Berkas yatim di `lib/`**: `0`
+- **Dependensi langsung tak terpakai**: `0`
+- **Izin Android**: `2` (`POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`) — **tanpa `INTERNET` & tanpa `CAMERA`**
+- **Ukuran APK release**: `31.83 MB` (`33.380.417` byte)
+- **Sertifikat penanda tangan APK (`apksigner`)**: `SHA-256: de6065a76e2dc5edc92a08f19e29f6a5a7dc7eeaeb0a48f9caae862da97e857e` (identik baseline)
 
 ---
 
-## 4. Verifikasi
+## 5. Verifikasi Akhir
 
 | Pemeriksaan | Status | Bukti |
 | :--- | :--- | :--- |
-| `dart format --output=none --set-exit-if-changed lib test` | **LULUS** | `Formatted 54 files (0 changed)` |
+| `git ls-files -ci --exclude-standard` | **LULUS** | Kosong (0 file) |
+| Pemindaian rahasia & histori Git | **LULUS** | 0 temuan |
+| `git check-ignore -v` pada 18 file penting | **LULUS** | 0 file penting ter-ignore |
 | `flutter analyze` | **LULUS** | `No issues found!` |
-| `dart fix --dry-run` | **LULUS** | `Nothing to fix!` |
-| `flutter test` | **LULUS** | `00:05 +35: All tests passed!` |
-| `flutter build apk --release` | **LULUS** | `build\app\outputs\flutter-apk\app-release.apk` (`34.189.218` byte, SHA-256 `BBDEA4D83B035C6232BBD984DC928E5913D4246A2653E1255E53B56F7B54D31A`) |
-| Identitas aplikasi & sertifikat (`apksigner verify --print-certs`) | **LULUS** | `applicationId`: `com.chadroutine.healthcoach`, `namespace`: `com.chadroutine.chad_routine`, `version`: `1.0.0-beta.1+1`, Cert SHA-256: `de6065a76e2dc5edc92a08f19e29f6a5a7dc7eeaeb0a48f9caae862da97e857e` (identik baseline) |
-| Migrasi DB v1→v2→v3→v4 | **LULUS** | Tercakup dan lulus di `gym_and_sport_test.dart`, `routine_and_ui_test.dart`, `portion_target_notif_test.dart` |
-| Backup/restore & flow inti | **LULUS** | Tercakup dan lulus di `workout_and_wellness_test.dart`, `food_and_recommendation_test.dart`, `portion_target_notif_test.dart` |
-| File rahasia/kunci di Git (`git ls-files`) | **LULUS** | Tidak ada `key.properties`, `*.jks`, `*.keystore`, `.env`, atau DB SQLite yang ter-commit |
-| Uji mode pesawat & update di atas versi lama di perangkat nyata | **BELUM TERVERIFIKASI** | Tidak ada perangkat Android/emulator terhubung (`adb devices` kosong) |
-| Eksekusi remote GitHub Actions CI | **BELUM TERVERIFIKASI** | Branch `cleanup/standalone-mobile` belum di-push ke `origin` |
-
----
-
-## 5. Temuan & Catatan untuk Pemilik Repo
-
-1. **Dependensi `dio` + Izin `INTERNET`**: Dipertahankan karena dipakai oleh fitur opsional AI Assistant & estimasi kalori foto online (berpersetujuan eksplisit). Jika ke depan pemilik ingin 100% tanpa kode HTTP, dua file tersebut dapat disederhanakan menjadi local-only.
-2. **Peringatan Tree-Shaker `CupertinoIcons`**: Saat `flutter build apk --release`, muncul pesan informatif Flutter terkait referensi font `packages/cupertino_icons/CupertinoIcons` (tetap lulus build & hanya `MaterialIcons` yang di-bundle).
-3. **Opsi `minifyEnabled`/`shrinkResources`**: Tidak diaktifkan pada refactor ini agar menghindari risiko regresi Refleksi/Drift/notifikasi tanpa pengujian perangkat fisik nyata.
-4. **Kunci/Rahasia**: Tidak ada kunci signing atau file `.env` yang ter-commit di repository.
-5. **Riwayat Commit Branch `cleanup/standalone-mobile`**:
-   - `4da640e` — `chore: snapshot state sebelum cleanup standalone mobile`
-   - `c9d1e54` — `hapus platform web dan stub koneksi web`
-   - `e3e8853` — `hapus dependensi tak terpakai cupertino_icons`
-   - `ed33b75` — `rapikan .gitignore dan perbarui dokumentasi arsitektur standalone`
+| `flutter test` | **LULUS** | **`34/34` lulus** |
+| **Clone bersih** (`git clone` → `pub get` → `analyze` → `test` → `build apk --debug`) | **LULUS** | `CLEAN_CLONE_ALL_PASSED` (84.1s debug APK) |
+| Identitas & sertifikat `apksigner` | **LULUS** | `de6065a7...` identik baseline |
+| Uji instalasi di atas versi lama pada perangkat fisik | **BELUM TERVERIFIKASI** | Tidak ada perangkat Android/emulator terhubung |
+| Eksekusi CI remote branch `chore/cleanup-and-gitignore` | **BELUM TERVERIFIKASI** | Branch belum di-push ke `origin` |

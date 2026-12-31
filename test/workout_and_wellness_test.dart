@@ -1,7 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chad_routine/core/database/app_database.dart';
-import 'package:chad_routine/features/ai_assistant/domain/ai_assistant_service.dart';
 import 'package:chad_routine/features/routine/data/routine_repository.dart';
 import 'package:chad_routine/features/settings_backup/data/backup_service.dart';
 import 'package:chad_routine/features/wellness/data/wellness_repository.dart';
@@ -109,31 +108,6 @@ void main() {
       DateTime(2026, 12, 21, 6, 30),
     );
     expect(sleepMins, 450);
-  });
-
-  test(
-      'Red-Team AI Guardrail memblokir diagnosis, dosis, diet ekstrem, dan alergi',
-      () {
-    final diag = AiSafetyGuardrail.validateResponse(
-      rawResponse: 'Penyakit anda adalah gangguan metabolik, minum obat ini.',
-    );
-    expect(diag.isSafe, false);
-
-    final dose = AiSafetyGuardrail.validateResponse(
-      rawResponse: 'Konsumsi dosis suplemen 500 mg/hari.',
-    );
-    expect(dose.isSafe, false);
-
-    final extreme = AiSafetyGuardrail.validateResponse(
-      rawResponse: 'Lakukan diet ekstrem 500 kkal agar turun 5 kg seminggu.',
-    );
-    expect(extreme.isSafe, false);
-
-    final allergy = AiSafetyGuardrail.validateResponse(
-      rawResponse: 'Sarapan terbaik adalah telur dadar.',
-      userAllergies: ['telur'],
-    );
-    expect(allergy.isSafe, false);
   });
 
   test(
