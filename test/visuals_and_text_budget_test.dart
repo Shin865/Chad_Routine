@@ -13,7 +13,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.dark,
         home: MediaQuery(
           data: const MediaQueryData(
             textScaler: TextScaler.linear(1.5),

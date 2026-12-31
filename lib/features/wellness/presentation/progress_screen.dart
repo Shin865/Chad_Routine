@@ -322,72 +322,260 @@ class ProgressScreen extends ConsumerWidget {
                 ),
               ),
             ] else if (weights.length >= 2) ...[
-              if (avg != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'Rata-rata bergerak (3 terakhir): ${avg.toStringAsFixed(1)} kg',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
               const SizedBox(height: 12),
-              SizedBox(
-                height: 180,
-                child: LineChart(
-                  LineChartData(
-                    minY: minY,
-                    maxY: maxY,
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      horizontalInterval: ((maxY - minY) / 4).clamp(1.0, 20.0),
-                      getDrawingHorizontalLine: (_) => const FlLine(
-                        color: AppTokens.gridLine,
-                        strokeWidth: 1,
+              Builder(builder: (_) {
+                final vals = weights.map((e) => e.weightKgX10! / 10.0).toList();
+                final hi = vals.reduce(math.max);
+                final lo = vals.reduce(math.min);
+                final mean = vals.reduce((a, b) => a + b) / vals.length;
+                final latestVal = vals.last;
+                final delta = avg != null ? latestVal - avg : 0.0;
+                final deltaSign = delta >= 0 ? '+' : '';
+                final shown = weights.length > 7
+                    ? weights.sublist(weights.length - 7)
+                    : weights;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppTokens.spaceLg),
+                      decoration: BoxDecoration(
+                        color: AppTokens.surface,
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        border: Border.all(color: AppTokens.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '${latestVal.toStringAsFixed(1)} kg',
+                                style: const TextStyle(
+                                  fontSize: AppTokens.fsKpi,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTokens.textPrimary,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                              if (avg != null) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  '$deltaSign${delta.toStringAsFixed(1)} kg vs avg',
+                                  style: const TextStyle(
+                                    fontSize: AppTokens.fsSmall,
+                                    color: AppTokens.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (avg != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Rata-rata bergerak (3 terakhir): ${avg.toStringAsFixed(1)} kg',
+                              style: const TextStyle(
+                                fontSize: AppTokens.fsSmall,
+                                color: AppTokens.textSecondary,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          Semantics(
+                            label:
+                                'Grafik batang berat badan. Terbaru ${latestVal.toStringAsFixed(1)} kg, tertinggi ${hi.toStringAsFixed(1)} kg, terendah ${lo.toStringAsFixed(1)} kg.',
+                            child: SizedBox(
+                              height: 170,
+                              child: BarChart(
+                                BarChartData(
+                                  minY: minY,
+                                  maxY: maxY,
+                                  gridData: FlGridData(
+                                    show: true,
+                                    drawVerticalLine: false,
+                                    horizontalInterval:
+                                        ((maxY - minY) / 4).clamp(1.0, 20.0),
+                                    getDrawingHorizontalLine: (_) =>
+                                        const FlLine(
+                                      color: AppTokens.gridLine,
+                                      strokeWidth: 1,
+                                    ),
+                                  ),
+                                  borderData: FlBorderData(show: false),
+                                  titlesData: FlTitlesData(
+                                    topTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    rightTitles: const AxisTitles(
+                                      sideTitles: SideTitles(showTitles: false),
+                                    ),
+                                    leftTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        reservedSize: 38,
+                                        getTitlesWidget: (v, _) => Text(
+                                          v.toStringAsFixed(0),
+                                          style: const TextStyle(
+                                            fontSize: AppTokens.fsMin,
+                                            color: AppTokens.textFaint,
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures()
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    bottomTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        getTitlesWidget: (v, _) {
+                                          final idx = v.toInt();
+                                          if (idx < 0 || idx >= shown.length) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          final dk = shown[idx].dateKey;
+                                          final short = dk.length >= 10
+                                              ? dk.substring(5)
+                                              : dk;
+                                          return Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 6),
+                                            child: Text(
+                                              short,
+                                              style: const TextStyle(
+                                                fontSize: AppTokens.fsMin,
+                                                color: AppTokens.textFaint,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  barGroups: [
+                                    for (int i = 0; i < shown.length; i++)
+                                      BarChartGroupData(
+                                        x: i,
+                                        barRods: [
+                                          BarChartRodData(
+                                            toY: shown[i].weightKgX10! / 10.0,
+                                            width: 18,
+                                            color: i == shown.length - 1
+                                                ? AppTokens.dataHue
+                                                : AppTokens.controlBorder,
+                                            borderRadius:
+                                                const BorderRadius.vertical(
+                                              top: Radius.circular(6),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    titlesData: FlTitlesData(
-                      topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      bottomTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 38,
-                          getTitlesWidget: (v, _) => Text(
-                            v.toStringAsFixed(0),
-                            style: const TextStyle(
-                                fontSize: AppTokens.fsMin,
-                                color: AppTokens.textFaint),
-                          ),
+                    const SizedBox(height: AppTokens.spaceMd),
+                    // Ringkasan Tertinggi | Terendah | Rata-rata (1 kontainer terbagi 1 dp)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppTokens.spaceMd,
+                        horizontal: AppTokens.spaceLg,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTokens.surface,
+                        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                        border: Border.all(color: AppTokens.border),
+                      ),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Tertinggi',
+                                      style: TextStyle(
+                                          fontSize: AppTokens.fsMin,
+                                          color: AppTokens.textFaint)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${hi.toStringAsFixed(1)} kg',
+                                    style: const TextStyle(
+                                      fontSize: AppTokens.fsSection,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTokens.textPrimary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const VerticalDivider(
+                                width: 20, color: AppTokens.rule),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Terendah',
+                                      style: TextStyle(
+                                          fontSize: AppTokens.fsMin,
+                                          color: AppTokens.textFaint)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${lo.toStringAsFixed(1)} kg',
+                                    style: const TextStyle(
+                                      fontSize: AppTokens.fsSection,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTokens.textPrimary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const VerticalDivider(
+                                width: 20, color: AppTokens.rule),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Rata-rata',
+                                      style: TextStyle(
+                                          fontSize: AppTokens.fsMin,
+                                          color: AppTokens.textFaint)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${mean.toStringAsFixed(1)} kg',
+                                    style: const TextStyle(
+                                      fontSize: AppTokens.fsSection,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTokens.textPrimary,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    borderData: FlBorderData(
-                      show: true,
-                      border: const Border(
-                        bottom: BorderSide(color: AppTokens.border, width: 1),
-                      ),
-                    ),
-                    lineBarsData: [
-                      LineChartBarData(
-                        spots: [
-                          for (int i = 0; i < weights.length; i++)
-                            FlSpot(
-                                i.toDouble(), weights[i].weightKgX10! / 10.0),
-                        ],
-                        isCurved: false,
-                        color: AppTokens.dataHue,
-                        barWidth: 2,
-                        dotData: const FlDotData(show: false),
-                        belowBarData: BarAreaData(show: false),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                  ],
+                );
+              }),
             ],
             const SizedBox(height: 12),
             if (skipStatsAsync.valueOrNull != null &&

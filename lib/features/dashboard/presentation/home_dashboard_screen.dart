@@ -65,9 +65,12 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
     final routinesAsync = ref.watch(dailyRoutinesProvider(dateKey));
     final mealPlanAsync = ref.watch(dailyMealPlanProvider(dateKey));
     final workoutHistoryAsync = ref.watch(completedWorkoutHistoryProvider);
+    final bodyAsync = ref.watch(bodyMeasurementsProvider);
     final weekSessions =
         ref.watch(thisWeekWorkoutSessionsProvider).valueOrNull ?? [];
     final weeklyWho = SportOptionsService.calculateWeeklyProgress(weekSessions);
+    final profileName = profileAsync.valueOrNull?.name.trim() ?? '';
+    final avatarInitial = profileName.isNotEmpty ? profileName[0] : 'C';
 
     return Scaffold(
       appBar: AppBar(
@@ -94,6 +97,29 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
             tooltip: 'Notifikasi',
             icon: const Icon(AppIcons.bell),
             onPressed: () => _showNotificationsSheet(context),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: AppTokens.spaceMd),
+            child: Semantics(
+              button: true,
+              label: 'Buka profil dan pengaturan',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => context.push('/profile'),
+                child: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppTokens.raised,
+                  child: Text(
+                    avatarInitial,
+                    style: const TextStyle(
+                      fontSize: AppTokens.fsSmall,
+                      fontWeight: FontWeight.w600,
+                      color: AppTokens.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -136,9 +162,24 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
           final pendingRoutines = routines
               .where((r) => r.status != 'completed' && r.status != 'skipped')
               .toList();
-          final completedWorkoutsToday = (workoutHistoryAsync.valueOrNull ?? [])
-              .where((w) => w.dateKey == dateKey)
-              .length;
+          final completedWorkoutsList = workoutHistoryAsync.valueOrNull ?? [];
+          final completedWorkoutsToday =
+              completedWorkoutsList.where((w) => w.dateKey == dateKey).length;
+          final latestWorkout = completedWorkoutsList.isNotEmpty
+              ? completedWorkoutsList.first
+              : null;
+          final bodyItems = bodyAsync.valueOrNull ?? const <BodyMeasurement>[];
+          final weightItems = bodyItems
+              .where((b) => b.weightKgX10 != null && b.weightKgX10! > 0)
+              .toList();
+          final latestWeightKg = weightItems.isNotEmpty
+              ? weightItems.last.weightKgX10! / 10.0
+              : null;
+          final avgWeightKg =
+              WellnessRepository.computeMovingAverageWeightKg(bodyItems);
+          final routinePct = routines.isNotEmpty
+              ? ((completedRoutines.length / routines.length) * 100).round()
+              : 0;
 
           final modeInfo = RoutineRepository.infoFor(profile.workdayMode);
           final calorieHidden =
@@ -213,8 +254,180 @@ class _HomeDashboardScreenState extends ConsumerState<HomeDashboardScreen> {
               ),
               const SizedBox(height: AppTokens.spaceLg),
 
-              // KARTU UTAMA (gaya Money Flow dalam batas taste-skill):
-              // Sisa kalori besar + dua angka pendamping (Protein & Porsi tercatat)
+              // REFERENSI GELAP-LIME: Progres hari ini (cincin tipis %) + Berat + Latihan terakhir
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                      onTap: () => context.go('/routines'),
+                      child: Container(
+                        padding: const EdgeInsets.all(AppTokens.spaceMd),
+                        decoration: BoxDecoration(
+                          color: AppTokens.surface,
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                          border: Border.all(color: AppTokens.border),
+                        ),
+                        child: Column(
+                          children: [
+                            const Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Progres hari ini',
+                                style: TextStyle(
+                                  fontSize: AppTokens.fsSmall,
+                                  color: AppTokens.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            AppRing(
+                              size: 86,
+                              strokeWidth: 5,
+                              centerValue: '$routinePct%',
+                              centerLabel:
+                                  '${completedRoutines.length}/${routines.length}',
+                              semanticLabel:
+                                  'Progres rutinitas $routinePct persen, ${completedRoutines.length} dari ${routines.length} selesai',
+                              segments: [
+                                RingSegment(
+                                  label: 'Rutinitas',
+                                  ratio: routines.isNotEmpty
+                                      ? (completedRoutines.length /
+                                              routines.length)
+                                          .clamp(0.0, 1.0)
+                                      : 0.0,
+                                  color: AppTokens.dataHue,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              IdFormatters.shortDate(today),
+                              style: const TextStyle(
+                                fontSize: AppTokens.fsMin,
+                                color: AppTokens.textFaint,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppTokens.spaceMd),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        InkWell(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                          onTap: () => context.go('/progress'),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(AppTokens.spaceMd),
+                            decoration: BoxDecoration(
+                              color: AppTokens.surface,
+                              borderRadius:
+                                  BorderRadius.circular(AppTokens.radiusMd),
+                              border: Border.all(color: AppTokens.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Berat badan',
+                                  style: TextStyle(
+                                    fontSize: AppTokens.fsSmall,
+                                    color: AppTokens.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  latestWeightKg != null
+                                      ? '${latestWeightKg.toStringAsFixed(1)} kg'
+                                      : '-',
+                                  style: AppTheme.tabularNumberStyle.copyWith(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTokens.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  (latestWeightKg != null &&
+                                          avgWeightKg != null)
+                                      ? 'Rata-rata ${avgWeightKg.toStringAsFixed(1)} kg'
+                                      : 'Belum ada tren',
+                                  style: const TextStyle(
+                                    fontSize: AppTokens.fsMin,
+                                    color: AppTokens.textFaint,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.spaceSm),
+                        InkWell(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusMd),
+                          onTap: () => context.go('/workout'),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(AppTokens.spaceMd),
+                            decoration: BoxDecoration(
+                              color: AppTokens.surface,
+                              borderRadius:
+                                  BorderRadius.circular(AppTokens.radiusMd),
+                              border: Border.all(color: AppTokens.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Latihan terakhir',
+                                  style: TextStyle(
+                                    fontSize: AppTokens.fsSmall,
+                                    color: AppTokens.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  latestWorkout != null
+                                      ? latestWorkout.programType
+                                          .replaceAll('_', ' ')
+                                      : '-',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: AppTokens.fsBody,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTokens.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  latestWorkout != null
+                                      ? '${latestWorkout.dateKey} · ${latestWorkout.durationMinutes} mnt'
+                                      : 'Belum tercatat',
+                                  style: const TextStyle(
+                                    fontSize: AppTokens.fsMin,
+                                    color: AppTokens.textFaint,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTokens.spaceMd),
+
+              // KARTU UTAMA: Sisa kalori + Protein & Porsi tercatat
               Container(
                 padding: const EdgeInsets.all(AppTokens.spaceLg),
                 decoration: BoxDecoration(

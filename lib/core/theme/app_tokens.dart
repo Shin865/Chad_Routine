@@ -1,82 +1,86 @@
 import 'package:flutter/material.dart';
 
-/// Token desain terpusat mengikuti APP SHEET (taste-skill app-screens.md)
-/// dengan palet Money Flow: ground putih-keabuan, surface putih, tombol charcoal,
-/// dan SATU aksen teal tua (#0F6E6E) khusus untuk data utama & tautan penting.
+/// Token desain terpusat mengikuti APP SHEET `true-black-flat` (seed 1012955843)
+/// dengan tata letak referensi gelap-lime, mematuhi taste-skill app-screens.md §9.3:
+/// - Tema GELAP NETRAL TUNGGAL (tanpa navy/slate/teal tint).
+/// - Permukaan datar (elevation 0), naik nada satu tingkat + border 1 dp.
+/// - SATU hue data: lime `#B6F26D` KHUSUS untuk data (cincin, batang terbaru,
+///   angka kunci, indikator 'sekarang'). BUKAN untuk tombol utama, chip aktif, atau nav bar.
 class AppTokens {
   AppTokens._();
 
-  // Ground & Surface (satu tema terang saja)
-  static const Color ground = Color(0xFFF6F8F8);
+  // Pure neutral dark ground & surfaces
+  static const Color ground = Color(0xFF0D0D0D);
   static const Color background = ground;
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFFECEFEF);
-  static const Color raised = Color(0xFFECEFEF);
-  static const Color activeNavPill = Color(0xFFECEFEF);
+  static const Color surface = Color(0xFF151515);
+  static const Color surfaceVariant = Color(0xFF1E1E1E);
+  static const Color raised = Color(0xFF1E1E1E);
+  static const Color activeNavPill = Color(0xFF262626);
 
-  // Borders & Rules (1dp)
-  static const Color border = Color(0xFFE4E8E8);
-  static const Color rule = Color(0xFFEEF1F1);
-  static const Color controlBorder = Color(0xFFCFD6D6);
-  static const Color gridLine = Color(0xFFE4E8E8);
+  // Borders & Rules (1 dp)
+  static const Color border = Color(0xFF2A2A2A);
+  static const Color rule = Color(0xFF222222);
+  static const Color controlBorder = Color(0xFF3A3A3A);
+  static const Color gridLine = Color(0xFF242424);
 
-  // Text (kontras >= 4.5:1 pada white dan #F6F8F8)
-  static const Color textPrimary = Color(0xFF0E1314);
-  static const Color textSecondary = Color(0xFF556062);
-  static const Color textFaint = Color(0xFF636E70);
+  // Text (semua >= 4.5:1 di atas #0D0D0D & #151515)
+  static const Color textPrimary = Color(0xFFF2F2F2);
+  static const Color textSecondary = Color(0xFFA8A8A8);
+  static const Color textFaint = Color(0xFF949494);
 
-  // Actions & One Data Accent (Money Flow deep teal #0F6E6E)
-  static const Color primary = Color(0xFF171B1C); // charcoal pekat
-  static const Color primaryLight = Color(0xFFECEFEF);
-  static const Color primaryDark = Color(0xFF0E1314);
-  static const Color dataHue = Color(0xFF0F6E6E); // satu hue data utama
-  static const Color dataHueTint = Color(0xFFE6F2F2);
+  // Inverted primary button (putih keabuan + teks gelap) & ONE data hue (lime)
+  static const Color primary = Color(0xFFF2F2F2);
+  static const Color primaryInk = Color(0xFF0D0D0D);
+  static const Color primaryLight = Color(0xFF262626);
+  static const Color primaryDark = Color(0xFFF2F2F2);
+  static const Color dataHue = Color(0xFFB6F26D); // lime KHUSUS data
+  static const Color dataHueTint = Color(0xFF1E2912); // pale dark tint utk pill
 
-  // Semantic Status (pale pill + dark ink >= 4.5:1)
-  static const Color positive = Color(0xFF247B50);
+  // Semantic Status (pale dark pill + high-contrast text >= 4.5:1)
+  static const Color positive = Color(0xFFB6F26D);
   static const Color success = positive;
-  static const Color successBg = Color(0xFFDCFAE5);
-  static const Color successInk = Color(0xFF04250E);
+  static const Color successBg = Color(0xFF1E2912);
+  static const Color successInk = Color(0xFFB6F26D);
 
-  static const Color negative = Color(0xFFC4242A);
+  static const Color negative = Color(0xFFF06A70);
   static const Color danger = negative;
-  static const Color dangerBg = Color(0xFFFFEDEA);
-  static const Color dangerInk = Color(0xFF831C1E);
+  static const Color dangerBg = Color(0xFF2C1719);
+  static const Color dangerInk = Color(0xFFF59AA0);
 
-  static const Color warning = Color(0xFF92400E);
-  static const Color warningBg = Color(0xFFFFFBEB);
-  static const Color warningBorder = Color(0xFFFDE68A);
+  static const Color warning = Color(0xFFE5B34B);
+  static const Color warningBg = Color(0xFF2A2210);
+  static const Color warningBorder = Color(0xFF4A3B18);
 
   static const Color info = dataHue;
   static const Color infoBg = dataHueTint;
 
-  static const Color neutralDeviation = Color(0xFF556062);
-  static const Color neutralDeviationBg = Color(0xFFECEFEF);
+  static const Color neutralDeviation = Color(0xFFA8A8A8);
+  static const Color neutralDeviationBg = Color(0xFF242424);
 
-  // Typography (Geist)
+  // Typography (Geist lokal, tabular figures)
   static const String fontFamily = 'Geist';
-  static const double fsTitle = 22.0;
-  static const double fsKpi = 28.0;
+  static const double fsTitle = 24.0;
+  static const double fsKpi = 30.0;
   static const double fsSection = 16.0;
   static const double fsBody = 14.0;
   static const double fsSmall = 12.0;
   static const double fsMin = 11.0;
 
-  // Spacing (4dp base, rapat bergaya Money Flow)
+  // Spacing (basis 4 dp, rapat)
   static const double spaceXs = 4.0;
   static const double spaceSm = 8.0;
   static const double spaceMd = 12.0;
   static const double spaceLg = 16.0;
   static const double spaceXl = 24.0;
 
-  // Radius (tight bimodal: 12->8 / 6 / 4)
-  static const double radiusSm = 4.0;
-  static const double radiusControl = 6.0;
-  static const double radiusMd = 8.0;
-  static const double radiusLg = 8.0;
+  // Radius
+  static const double radiusSm = 6.0;
+  static const double radiusControl = 10.0;
+  static const double radiusMd = 12.0;
+  static const double radiusLg = 16.0;
 
   // Touch & Control Heights
-  static const double controlHeight = 38.0;
+  static const double controlHeight = 44.0;
   static const double minTouchTarget = 48.0;
 }
 
@@ -106,7 +110,7 @@ class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.negative,
   });
 
-  static const light = AppColorsExtension(
+  static const dark = AppColorsExtension(
     ground: AppTokens.ground,
     surface: AppTokens.surface,
     raised: AppTokens.raised,

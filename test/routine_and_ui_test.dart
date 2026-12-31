@@ -10,6 +10,7 @@ import 'package:sqlite3/sqlite3.dart' as sql;
 import 'package:chad_routine/core/database/app_database.dart';
 import 'package:chad_routine/core/database/database_provider.dart';
 import 'package:chad_routine/features/dashboard/presentation/home_dashboard_screen.dart';
+import 'package:chad_routine/core/utils/formatters.dart';
 import 'package:chad_routine/features/nutrition/data/food_repository.dart';
 import 'package:chad_routine/features/nutrition/data/food_seed_service.dart';
 import 'package:chad_routine/features/nutrition/data/meal_planner_repository.dart';
@@ -60,9 +61,10 @@ void main() {
     final nextDay = await repo.watchRoutinesForDate('2026-12-22').first;
     expect(nextDay.length, afterSwap.length);
 
+    final todayKey = IdFormatters.dateKey(DateTime.now());
     // Skip dengan alasan nyeri -> rule keluarkan area nyeri
     final painAdvice = await repo.evaluateAndRecordSkip(
-      dateKey: '2026-12-21',
+      dateKey: todayKey,
       routineId: swapped.id,
       targetKind: 'workout',
       itemTitle: swapped.title,
@@ -76,7 +78,7 @@ void main() {
     // Repeated "Tidak nafsu makan/sudah kenyang" 3x -> arahan konsultasi, tanpa paksa kalori
     for (int i = 0; i < 3; i++) {
       final res = await repo.evaluateAndRecordSkip(
-        dateKey: '2026-12-21',
+        dateKey: todayKey,
         targetKind: 'meal',
         itemTitle: 'Makan Malam',
         reason: 'Tidak nafsu makan/sudah kenyang',
@@ -299,8 +301,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Hari ini'), findsOneWidget);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -450));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Garis hari'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Garis hari'), findsOneWidget);
 
     await tester.pumpWidget(

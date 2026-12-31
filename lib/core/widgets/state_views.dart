@@ -288,8 +288,8 @@ class DataSourceBadge extends StatelessWidget {
   }
 }
 
-/// Tanda produk sederhana bergaya Money Flow: persegi membulat teal tua (#0F6E6E)
-/// dengan simbol garis pulse/ritme putih (bukan huruf di kotak hitam).
+/// Tanda produk sederhana: persegi membulat gelap (#1E1E1E) dengan simbol garis
+/// pulse/ritme lime (#B6F26D) — bukan huruf di kotak hitam.
 class ProductMark extends StatelessWidget {
   const ProductMark({super.key});
 
@@ -301,13 +301,14 @@ class ProductMark extends StatelessWidget {
         width: 28,
         height: 28,
         decoration: BoxDecoration(
-          color: AppTokens.dataHue,
-          borderRadius: BorderRadius.circular(AppTokens.radiusControl),
+          color: AppTokens.raised,
+          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+          border: Border.all(color: AppTokens.border),
         ),
         child: const Icon(
           Icons.show_chart_rounded,
           size: 18,
-          color: AppTokens.surface,
+          color: AppTokens.dataHue,
         ),
       ),
     );

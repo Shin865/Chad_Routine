@@ -5,16 +5,19 @@ import '../../features/ai_assistant/presentation/ai_assistant_screen.dart';
 import '../../features/dashboard/presentation/home_dashboard_screen.dart';
 import '../../features/nutrition/presentation/meal_planner_screen.dart';
 import '../../features/nutrition/presentation/nutrition_screen.dart';
+import '../../features/nutrition/presentation/photo_calorie_screen.dart';
 import '../../features/onboarding_profile/data/profile_repository.dart';
 import '../../features/onboarding_profile/presentation/onboarding_screen.dart';
 import '../../features/onboarding_profile/presentation/profile_screen.dart';
 import '../../features/onboarding_profile/presentation/why_this_number_screen.dart';
+import '../../features/routine/presentation/routine_screen.dart';
 import '../../features/settings_backup/presentation/settings_screen.dart';
 import '../../features/wellness/presentation/progress_screen.dart';
-import '../../features/nutrition/presentation/photo_calorie_screen.dart';
 import '../../features/workout/presentation/media_attribution_screen.dart';
 import '../../features/workout/presentation/sport_options_screen.dart';
 import '../../features/workout/presentation/workout_screen.dart';
+import '../theme/app_icons.dart';
+import '../theme/app_tokens.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final profileAsync = ref.watch(activeProfileProvider);
@@ -64,6 +67,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/settings',
         builder: (_, __) => const SettingsScreen(),
       ),
+      GoRoute(
+        path: '/profile',
+        builder: (_, __) => const ProfileScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _AppShell(navigationShell: navigationShell);
@@ -72,6 +79,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/home', builder: (_, __) => const HomeDashboardScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+                path: '/routines', builder: (_, __) => const RoutineScreen()),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
@@ -85,10 +96,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/progress', builder: (_, __) => const ProgressScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-                path: '/profile', builder: (_, __) => const ProfileScreen()),
           ]),
         ],
       ),
@@ -104,34 +111,29 @@ class _AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (idx) => navigationShell.goBranch(
-          idx,
-          initialLocation: idx == navigationShell.currentIndex,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppTokens.ground,
+          border: Border(top: BorderSide(color: AppTokens.border, width: 1)),
         ),
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home'),
-          NavigationDestination(
-              icon: Icon(Icons.restaurant_outlined),
-              selectedIcon: Icon(Icons.restaurant),
-              label: 'Nutrisi'),
-          NavigationDestination(
-              icon: Icon(Icons.fitness_center_outlined),
-              selectedIcon: Icon(Icons.fitness_center),
-              label: 'Latihan'),
-          NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights),
-              label: 'Progres'),
-          NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Profil'),
-        ],
+        child: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (idx) => navigationShell.goBranch(
+            idx,
+            initialLocation: idx == navigationShell.currentIndex,
+          ),
+          destinations: const [
+            NavigationDestination(icon: Icon(AppIcons.navHome), label: 'Home'),
+            NavigationDestination(
+                icon: Icon(AppIcons.routine), label: 'Rutinitas'),
+            NavigationDestination(
+                icon: Icon(AppIcons.navNutrition), label: 'Nutrisi'),
+            NavigationDestination(
+                icon: Icon(AppIcons.navWorkout), label: 'Latihan'),
+            NavigationDestination(
+                icon: Icon(AppIcons.navProgress), label: 'Progres'),
+          ],
+        ),
       ),
     );
   }

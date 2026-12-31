@@ -1,10 +1,7 @@
-"""Generate adaptive-style launcher icons for ChadRoutine (teal #0F6E6E rounded square + crisp pulse mark)."""
 import os
 from PIL import Image, ImageDraw
 
-TEAL = (15, 110, 110, 255)   # #0F6E6E
-WHITE = (255, 255, 255, 255)
-SIZES = {
+OUT_DIRS = {
     "mipmap-mdpi": 48,
     "mipmap-hdpi": 72,
     "mipmap-xhdpi": 96,
@@ -12,36 +9,46 @@ SIZES = {
     "mipmap-xxxhdpi": 192,
 }
 
-base = os.path.join("android", "app", "src", "main", "res")
+# Dark-lime identity: neutral dark #0D0D0D ground + #B6F26D lime pulse mark
+BG_COLOR = (13, 13, 13, 255)
+BORDER_COLOR = (42, 42, 42, 255)
+LIME_COLOR = (182, 242, 109, 255)
 
-def make_icon(px: int) -> Image.Image:
-    # Draw at 4x for smooth anti-aliasing
-    s = px * 4
+
+def make_icon(size: int) -> Image.Image:
+    scale = 4
+    s = size * scale
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    pad = int(s * 0.06)
-    rad = int(s * 0.22)
-    d.rounded_rectangle([pad, pad, s - pad, s - pad], radius=rad, fill=TEAL)
+    draw = ImageDraw.Draw(img)
 
-    # Pulse / upward rhythm chevron line (matching ProductMark)
-    w = max(4, int(s * 0.08))
+    radius = int(s * 0.22)
+    draw.rounded_rectangle([0, 0, s - 1, s - 1], radius=radius, fill=BG_COLOR, outline=BORDER_COLOR, width=max(2, s // 48))
+
+    # Crisp geometric pulse/trend mark (matches ProductMark)
     pts = [
-        (int(s * 0.22), int(s * 0.56)),
-        (int(s * 0.38), int(s * 0.56)),
-        (int(s * 0.48), int(s * 0.32)),
-        (int(s * 0.60), int(s * 0.68)),
-        (int(s * 0.70), int(s * 0.44)),
-        (int(s * 0.78), int(s * 0.44)),
+        (s * 0.20, s * 0.66),
+        (s * 0.36, s * 0.44),
+        (s * 0.50, s * 0.56),
+        (s * 0.68, s * 0.32),
+        (s * 0.80, s * 0.38),
     ]
-    d.line(pts, fill=WHITE, width=w, joint="curve")
-    for p in (pts[0], pts[-1]):
-        r = w // 2
-        d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=WHITE)
-    return img.resize((px, px), Image.Resampling.LANCZOS)
+    stroke = max(4, int(s * 0.085))
+    draw.line(pts, fill=LIME_COLOR, width=stroke, joint="curve")
+    for x, y in pts:
+        r = stroke * 0.48
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=LIME_COLOR)
 
-for folder, px in SIZES.items():
-    out_dir = os.path.join(base, folder)
-    os.makedirs(out_dir, exist_ok=True)
-    make_icon(px).save(os.path.join(out_dir, "ic_launcher.png"), optimize=True)
+    return img.resize((size, size), Image.Resampling.LANCZOS)
 
-print("Generated ChadRoutine launcher icons for all densities.")
+
+def main() -> None:
+    base = os.path.join("android", "app", "src", "main", "res")
+    for folder, px in OUT_DIRS.items():
+        path = os.path.join(base, folder, "ic_launcher.png")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        make_icon(px).save(path, "PNG")
+        print(f"Saved {path} ({px}x{px})")
+
+
+if __name__ == "__main__":
+    main()

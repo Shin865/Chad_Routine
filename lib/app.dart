@@ -30,7 +30,8 @@ class _ChadRoutineAppState extends ConsumerState<ChadRoutineApp> {
     return MaterialApp.router(
       title: 'ChadRoutine',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.dark,
+      themeMode: ThemeMode.dark,
       routerConfig: router,
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
